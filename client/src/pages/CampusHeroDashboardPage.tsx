@@ -187,6 +187,22 @@ export const CampusHeroDashboardPage: React.FC = () => {
   const availableTasks = data.tasks.filter((t) => (!t.assigned_hero_id || t.is_unassigned) && t.status !== 'COMPLETED' && t.status !== 'CANCELLED');
   const myClaimedTasks = data.tasks.filter((t) => (t.assigned_hero_id === currentHeroId || t.is_assigned_to_me) && t.status !== 'COMPLETED' && t.status !== 'CANCELLED');
   const completedTasks = data.tasks.filter((t) => t.status === 'COMPLETED');
+
+  // Each supported task must pass through pickup before it can be closed.
+  const needsPickup = (task: DeliveryTaskItem) =>
+    task.status === 'ASSIGNED' &&
+    (task.task_type === 'PICKUP' || task.task_type === 'DROP' ||
+      task.task_type === 'MATCHED_EXCHANGE');
+
+  const needsDrop = (task: DeliveryTaskItem) =>
+    task.status === 'PICKED_UP' &&
+    (task.task_type === 'DROP' || task.task_type === 'MATCHED_EXCHANGE');
+
+  const needsInventoryHandover = (task: DeliveryTaskItem) =>
+    task.status === 'PICKED_UP' && task.task_type === 'PICKUP';
+
+  const pendingPickups = data.tasks.filter(needsPickup);
+  const pendingDrops = data.tasks.filter(needsDrop);
   
   const displayedTasks =
     activeTab === 'available'
@@ -299,9 +315,9 @@ export const CampusHeroDashboardPage: React.FC = () => {
             Pickups Needed
           </span>
           <span className="text-2xl sm:text-3xl font-black text-white mt-1 block tracking-tight">
-            {data.stats.pending_pickups_count}
+            {pendingPickups.length}
           </span>
-          <span className="text-[11px] text-stone-400 mt-0.5 block">From Sellers</span>
+          <span className="text-[11px] text-stone-400 mt-0.5 block">From Sellers / Inventory</span>
         </div>
 
         {/* Metric 4: Drops Ready */}
@@ -310,7 +326,7 @@ export const CampusHeroDashboardPage: React.FC = () => {
             Drops Ready
           </span>
           <span className="text-2xl sm:text-3xl font-black text-white mt-1 block tracking-tight">
-            {data.stats.pending_drops_count}
+            {pendingDrops.length}
           </span>
           <span className="text-[11px] text-stone-400 mt-0.5 block">To Buyers</span>
         </div>
@@ -416,7 +432,6 @@ export const CampusHeroDashboardPage: React.FC = () => {
           </div>
         ) : (
           displayedTasks.map((task) => {
-            const isPickup = task.task_type === 'PICKUP' || task.task_type === 'MATCHED_EXCHANGE';
             const isClaimedByMe = task.assigned_hero_id === currentHeroId || task.is_assigned_to_me;
             const isUnassigned = !task.assigned_hero_id || task.is_unassigned;
             const isClaiming = claimingTaskId === task.id;
@@ -689,6 +704,7 @@ export const CampusHeroDashboardPage: React.FC = () => {
                         <SmoothInput
                           type="checkbox"
                           checked={task.quality_verified}
+                          disabled={isUpdating || task.status === 'COMPLETED' || task.status === 'CANCELLED'}
                           onChange={(e) => handleUpdateStatus(task.id, task.status, e.target.checked)}
                           className="w-4 h-4 rounded accent-[#C6DE41] text-[#090B09] focus:ring-[#C6DE41]"
                         />
@@ -697,7 +713,7 @@ export const CampusHeroDashboardPage: React.FC = () => {
 
                       {/* Status Transitions */}
                       <div className="flex items-center gap-2">
-                        {task.status === 'ASSIGNED' && isPickup && (
+                        {needsPickup(task) && (
                           <button
                             type="button"
                             disabled={isUpdating}
@@ -705,11 +721,11 @@ export const CampusHeroDashboardPage: React.FC = () => {
                             className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-[#090B09] text-xs font-bold rounded-full shadow-sm transition-all flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <Check className="w-3.5 h-3.5" />
-                            <span>Mark Picked Up from Seller</span>
+                            <span>{task.task_type === 'DROP' ? 'Confirm Pickup for Delivery' : 'Mark Picked Up from Seller'}</span>
                           </button>
                         )}
 
-                        {(task.status === 'PICKED_UP' || (task.status === 'ASSIGNED' && !task.seller)) && (
+                        {(needsDrop(task) || needsInventoryHandover(task)) && (
                           <button
                             type="button"
                             disabled={isUpdating}
@@ -717,7 +733,7 @@ export const CampusHeroDashboardPage: React.FC = () => {
                             className="px-5 py-2.5 bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-xs font-bold rounded-full shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>Complete & Close Handover</span>
+                            <span>{needsDrop(task) ? 'Confirm Drop & Complete Handover' : 'Complete & Close Inventory Handover'}</span>
                           </button>
                         )}
 

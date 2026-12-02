@@ -491,3 +491,15 @@ body {
     overscroll-behavior-x: contain;
   }
 }
+@keyframes catalog-student-blink {
+  0%, 43%, 47%, 100% { transform: scaleY(1); }
+  45% { transform: scaleY(0.1); }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :hover > svg .catalog-student-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: catalog-student-blink 3.8s ease-in-out infinite;
+  }
+}

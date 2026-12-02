@@ -12,12 +12,14 @@ import {
   Search,
   ShoppingBag,
   Tag,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, Product } from '../services/api';
 import { resolveProductImageUrl, handleImageError } from '../utils/imageUtils';
 import './GuestHome.css';
+import { CampusNetworkSection } from '../components/CampusNetworkSection';
 
 /** The existing backend owns prices and inventory; this homepage only displays them. */
 
@@ -180,7 +182,7 @@ export const GuestHome: React.FC = () => {
         <section className="cm-quick-links" aria-label="Choose what you want to do">
             <RouteCard to="/buy" title="Buy" subtitle="Find what you need" icon={ShoppingBag} />
               <RouteCard to="/sell" title="Sell" subtitle="Give gear a new home" icon={Tag} />
-              <RouteCard to="/teams/create" title="Make a Team" subtitle="Find your next team (coming soon)" icon={Users} />
+              <RouteCard to="/campus-heroes" title="Become a Campus Hero" subtitle="Help your campus. Earn rewards." icon={ShieldCheck} />
               
         </section>
 
@@ -206,6 +208,7 @@ export const GuestHome: React.FC = () => {
         </section>
 
         <p className="cm-guest-hint">Explore freely. <Link to="/signup">Sign up</Link> to sell, buy or create teams.</p>
+        <CampusNetworkSection />
       </div>
     </div>
   );

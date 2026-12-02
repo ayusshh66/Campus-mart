@@ -1,10 +1,12 @@
 import { SmoothInput } from '../components/motion/SmoothInput';
+import { Tilt3DCard } from '../components/ui/Tilt3DCard';
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, Product } from '../services/api';
 import { toast } from 'sonner';
 import { ImageUploader } from '../components/ImageUploader';
+import {KineticFabricBackground} from "../components/ui/KineticFabricBackground"
 import { 
   Tag, 
   MapPin, 
@@ -35,8 +37,8 @@ interface QualityQuestion {
   options: QualityOption[];
 }
 
-export const SellPage: React.FC = () => {
-  const { user } = useAuth();
+const SellPageContent: React.FC = () => {
+    const { user } = useAuth();
   const navigate = useNavigate();
 
   // Mode switcher: 'catalog' | 'custom'
@@ -348,7 +350,9 @@ export const SellPage: React.FC = () => {
   // View: Success Screen for Catalogue Submission
   if (submittedSuccess) {
     return (
+      
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center animate-fade-in">
+        
         <div className="max-w-lg mx-auto bg-[#12160F] rounded-[28px] p-8 sm:p-12 border border-[#C6DE41]/30 shadow-[0_0_50px_rgba(198,222,65,0.1)]">
           <div className="w-16 h-16 rounded-full bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30 flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8" />
@@ -751,80 +755,81 @@ export const SellPage: React.FC = () => {
                     const maxVal = p.upto_buy_price || p.buy_price;
 
                     return (
-                      <div
-                        key={p.id}
-                        onClick={() => p.is_buying_enabled && handleSelectProduct(p)}
-                        className={`bg-[#12160F] rounded-[28px] p-3 border transition-all flex flex-col justify-between group shadow-lg hover:shadow-2xl ${
-                          p.is_buying_enabled
-                            ? 'border-white/10 hover:border-[#C6DE41]/50 cursor-pointer hover:-translate-y-1'
-                            : 'border-white/5 opacity-60'
-                        }`}
-                      >
-                        {/* 20px radius Inner Image */}
-                        <div className="relative aspect-square w-full rounded-[20px] bg-[#181D14] overflow-hidden">
-                          <img
-                            src={p.image_url}
-                            alt={p.name}
-                            className={`w-full h-full object-cover transition-transform duration-500 ease-out ${
-                              p.is_buying_enabled ? 'group-hover:scale-105' : ''
-                            }`}
-                          />
-                          <div className="absolute top-2.5 left-2.5">
-                            <span className="px-2.5 py-1 rounded-full bg-[#090B09]/80 backdrop-blur-sm text-stone-200 border border-white/10 text-[11px] font-medium shadow-sm">
-                              {p.category}
-                            </span>
-                          </div>
-                          <div className="absolute top-2.5 right-2.5">
-                            {p.is_buying_enabled ? (
-                              <span className="px-2.5 py-0.5 rounded-full bg-[#C6DE41]/20 text-[#C6DE41] border border-[#C6DE41]/40 text-[10px] font-bold shadow-sm flex items-center gap-1">
-                                <Check className="w-3 h-3 stroke-[3]" /> Buying
-                              </span>
-                            ) : (
-                              <span className="px-2.5 py-0.5 rounded-full bg-black/70 text-stone-400 text-[10px] font-medium">
-                                Quota Full
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Content Area */}
-                        <div className="pt-3 px-1 pb-1 flex flex-col flex-grow justify-between gap-3">
-                          <div>
-                            <h3 className="text-[15px] font-semibold text-white group-hover:text-[#C6DE41] transition-colors tracking-tight line-clamp-1">
-                              {p.name}
-                            </h3>
-                            <p className="text-[12px] text-stone-400 line-clamp-2 mt-0.5 leading-relaxed tracking-tight">
-                              {p.description}
-                            </p>
-                          </div>
-
-                          {/* Price & Action */}
-                          <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                            <div>
-                              <span className="text-[10px] uppercase font-semibold text-stone-400 block tracking-wider">
-                                Get Up To
-                              </span>
-                              <span className="text-xl font-black text-[#C6DE41] tracking-tight">
-                                ₹{maxVal.toLocaleString('en-IN')}
+                      <Tilt3DCard key={p.id}>
+                        <div
+                          onClick={() => p.is_buying_enabled && handleSelectProduct(p)}
+                          className={`h-full bg-[#12160F] rounded-[28px] p-3 border transition-all flex flex-col justify-between group shadow-lg hover:shadow-2xl ${
+                            p.is_buying_enabled
+                              ? 'border-white/10 hover:border-[#C6DE41]/50 cursor-pointer'
+                              : 'border-white/5 opacity-60'
+                          }`}
+                        >
+                          {/* 20px radius Inner Image */}
+                          <div className="relative aspect-square w-full rounded-[20px] bg-[#181D14] overflow-hidden">
+                            <img
+                              src={p.image_url}
+                              alt={p.name}
+                              className={`w-full h-full object-cover transition-transform duration-500 ease-out ${
+                                p.is_buying_enabled ? 'group-hover:scale-105' : ''
+                              }`}
+                            />
+                            <div className="absolute top-2.5 left-2.5">
+                              <span className="px-2.5 py-1 rounded-full bg-[#090B09]/80 backdrop-blur-sm text-stone-200 border border-white/10 text-[11px] font-medium shadow-sm">
+                                {p.category}
                               </span>
                             </div>
+                            <div className="absolute top-2.5 right-2.5">
+                              {p.is_buying_enabled ? (
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#C6DE41]/20 text-[#C6DE41] border border-[#C6DE41]/40 text-[10px] font-bold shadow-sm flex items-center gap-1">
+                                  <Check className="w-3 h-3 stroke-[3]" /> Buying
+                                </span>
+                              ) : (
+                                <span className="px-2.5 py-0.5 rounded-full bg-black/70 text-stone-400 text-[10px] font-medium">
+                                  Quota Full
+                                </span>
+                              )}
+                            </div>
+                          </div>
 
-                            {p.is_buying_enabled ? (
-                              <button
-                                type="button"
-                                className="px-3.5 py-1.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[12px] font-bold shadow-[0_0_12px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1"
-                              >
-                                <span>Sell This</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
-                              </button>
-                            ) : (
-                              <span className="text-[11px] text-stone-500 font-medium px-3 py-1 rounded-full bg-[#181D14]">
-                                Full
-                              </span>
-                            )}
+                          {/* Content Area */}
+                          <div className="pt-3 px-1 pb-1 flex flex-col flex-grow justify-between gap-3">
+                            <div>
+                              <h3 className="text-[15px] font-semibold text-white group-hover:text-[#C6DE41] transition-colors tracking-tight line-clamp-1">
+                                {p.name}
+                              </h3>
+                              <p className="text-[12px] text-stone-400 line-clamp-2 mt-0.5 leading-relaxed tracking-tight">
+                                {p.description}
+                              </p>
+                            </div>
+
+                            {/* Price & Action */}
+                            <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+                              <div>
+                                <span className="text-[10px] uppercase font-semibold text-stone-400 block tracking-wider">
+                                  Get Up To
+                                </span>
+                                <span className="text-xl font-black text-[#C6DE41] tracking-tight">
+                                  ₹{maxVal.toLocaleString('en-IN')}
+                                </span>
+                              </div>
+
+                              {p.is_buying_enabled ? (
+                                <button
+                                  type="button"
+                                  className="px-3.5 py-1.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[12px] font-bold shadow-[0_0_12px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1"
+                                >
+                                  <span>Sell This</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </button>
+                              ) : (
+                                <span className="text-[11px] text-stone-500 font-medium px-3 py-1 rounded-full bg-[#181D14]">
+                                  Full
+                                </span>
+                              )}
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      </Tilt3DCard>
                     );
                   })}
                 </div>
@@ -1192,6 +1197,15 @@ export const SellPage: React.FC = () => {
 
         </div>
       )}
+    </div>
+  );
+};
+export const SellPage: React.FC = () => {
+  return (
+    <div className="relative isolate min-h-screen">
+      <KineticFabricBackground />
+
+      <SellPageContent />
     </div>
   );
 };

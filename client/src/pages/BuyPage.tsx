@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, Product, College } from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { CatalogStudent } from '../components/CatalogStudent';
 import ScrollReveal from "../components/motion/ScrollReveal";
 import { Tilt3DCard } from "../components/ui/Tilt3DCard";
 import Lenis from "lenis";
@@ -209,7 +210,7 @@ useEffect(() => {
         </div>
 
         {/* Filter Controls Toolbar */}
-        <div className="space-y-4 bg-[#12160F] p-4 sm:p-5 rounded-[28px] border border-[#C6DE41]/25 shadow-lg backdrop-blur-md">
+        <motion.div initial="hidden" animate="hidden" whileHover="peek" className="relative space-y-4 bg-[#12160F] p-4 sm:p-5 rounded-[28px] border border-[#C6DE41]/25 shadow-lg backdrop-blur-md">
 
           {/* Search Input & Sort Row */}
           <div className="flex flex-col sm:flex-row items-center gap-3">
@@ -300,7 +301,8 @@ useEffect(() => {
               Physical quality inspected
             </span>
           </div>
-        </div>
+          <CatalogStudent />
+        </motion.div>
 
         {/* Products Grid */}
         {loading ? (
