@@ -23,6 +23,9 @@ import { Footer } from './components/Footer';
 
 // Marketplace pages
 import { GuestHome } from './pages/GuestHome';
+const ExperimentalHome = import.meta.env.DEV
+  ? React.lazy(() => import('./pages/ExperimentalHomePage'))
+  : null;
 import { BuyPage } from './pages/BuyPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { SellPage } from './pages/SellPage';
@@ -318,6 +321,11 @@ const AppRoutes: React.FC = () => {
         }`}
       >
         <Routes>
+          {ExperimentalHome && <Route path="/experimental-home" element={
+            <React.Suspense fallback={<p role="status">Opening the campus journey…</p>}>
+              <ExperimentalHome />
+            </React.Suspense>
+          } />}
 
           {/* ==================================
               HOMEPAGE

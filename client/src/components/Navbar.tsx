@@ -27,6 +27,7 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
+import { DeliveryStudent } from './DeliveryStudent';
 import { api } from '../services/api';
 import type { College } from '../services/api';
 import { TEAMS_ENABLED } from '../config/features';
@@ -625,7 +626,8 @@ export const Navbar: React.FC = () => {
               className="flex shrink-0 items-center gap-1"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <span className="text-[16px] font-extrabold tracking-tight min-[390px]:text-[18px]">
+              <span className="relative text-[16px] font-extrabold tracking-tight min-[390px]:text-[18px]">
+                <DeliveryStudent />
                 CampusMart
               </span>
 
@@ -843,7 +845,8 @@ export const Navbar: React.FC = () => {
               to="/"
               className="flex shrink-0 items-center gap-1.5"
             >
-              <span className="text-[19px] font-extrabold tracking-tight">
+              <span className="relative text-[19px] font-extrabold tracking-tight">
+                <DeliveryStudent />
                 CampusMart
               </span>
 
