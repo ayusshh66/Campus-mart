@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import { api, Product, College, SellRequestItem, CustomItemSubmissionItem } from '../services/api';
 import { LayeredText } from "../components/ui/layered-text";
 import { ProductCard } from '../components/ProductCard';
+import { BrandName } from '../components/BrandName';
 import { resolveProductImageUrl, handleImageError } from '../utils/imageUtils';
 import ASMRStaticBackground from "../components/ui/ASMRStaticBackground";
 import "./HomeTheme.css";
@@ -648,7 +649,7 @@ export const Home: React.FC = () => {
                             <span className="text-[#C6DE41] font-semibold block text-[10px] uppercase">
                               Under Admin Valuation
                             </span>
-                            Price will be determined by CampusMart after review.
+                            Price will be determined by KampusMart after review.
                           </div>
                         )}
                       </div>
@@ -667,10 +668,10 @@ export const Home: React.FC = () => {
                   Admin-Only Pricing System
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">
-                  How CampusMart Values Your Items
+                  How <BrandName /> Values Your Items
                 </h2>
                 <p className="text-[13px] text-slate-300 mt-2 tracking-tight">
-                  CampusMart eliminates unmoderated haggling and lowball offers by enforcing a disciplined, four-stage pricing protocol.
+                  KampusMart eliminates unmoderated haggling and lowball offers by enforcing a disciplined, four-stage pricing protocol.
                 </p>
               </div>
 
@@ -705,7 +706,7 @@ export const Home: React.FC = () => {
                         Admin Manual Review
                       </h3>
                       <p className="text-[12px] text-slate-300 leading-relaxed">
-                        Custom gear is inspected by CampusMart admins who analyze uploaded photos, model condition, and fair campus market price.
+                        Custom gear is inspected by KampusMart admins who analyze uploaded photos, model condition, and fair campus market price.
                       </p>
                     </div>
                     <div className="mt-4 pt-3 border-t border-white/10 text-[11px] font-medium text-[#C6DE41] flex items-center gap-1.5">
@@ -873,9 +874,9 @@ export const Home: React.FC = () => {
                       <span className="text-zinc-300">Verified Student Recommerce</span>
                     </div>
 
-                    {/* Large CampusMart Wordmark */}
+                    {/* Large KampusMart Wordmark */}
                     <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight leading-tight">
-                      CampusMart<span className="text-[#C6DE41]">.</span>
+                      <BrandName /><span className="text-[#C6DE41]">.</span>
                     </h1>
 
                     {/* Subheadline */}
@@ -1136,7 +1137,7 @@ export const Home: React.FC = () => {
                   Recommerce Protocol
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">
-                  How CampusMart Protects You
+                  How <BrandName /> Protects You
                 </h2>
                 <p className="text-[13px] text-slate-300 mt-2 tracking-tight">
                   Unlike unmoderated chat groups where strangers negotiate endlessly, every transaction is peer-verified.
@@ -1304,7 +1305,7 @@ export const Home: React.FC = () => {
               </div>
               <InteractiveHoverLink
                 to="/sell"
-                text="Sell Gear on CampusMart"
+                text="Sell Gear on KampusMart"
                 variant="secondary"
                 icon={<ArrowRight className="h-4 w-4" />}
                 className="!w-fit min-w-[220px] shrink-0"

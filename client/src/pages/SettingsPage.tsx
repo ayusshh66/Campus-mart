@@ -6,6 +6,7 @@ import {
   ShoppingBag, Tag, UserRound,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { BrandName } from '../components/BrandName';
 
 type Account = {
   id: string;
@@ -35,7 +36,7 @@ async function accountRequest<T>(path: string, options: RequestInit = {}): Promi
   try {
     result = (await response.json()) as ApiResult<T>;
   } catch {
-    throw new Error('Unable to reach CampusMart. Please try again.');
+    throw new Error('Unable to reach KampusMart. Please try again.');
   }
   if (!response.ok || !result.success) throw new Error(result.message || 'Request failed.');
   return result.data as T;
@@ -130,7 +131,7 @@ export const SettingsPage: React.FC = () => {
     <main className="min-h-screen bg-[#090B09] px-4 py-10 text-white light:bg-[#F7F8F2] light:text-[#171B13] sm:px-6">
       <div className="mx-auto max-w-6xl space-y-8">
         <header>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C6DE41] light:text-[#526800]">CampusMart Account</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#C6DE41] light:text-[#526800]"><BrandName /> Account</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Account Settings</h1>
           <p className="mt-2 text-sm text-zinc-400 light:text-[#57614E]">Your personal details, marketplace preference, and password in one place.</p>
         </header>

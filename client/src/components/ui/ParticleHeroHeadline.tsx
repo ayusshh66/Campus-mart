@@ -53,8 +53,8 @@ export default function ParticleHeroHeadline({
     let lastFrame = performance.now();
     let isVisible = true;
 
-    const initialLines = ["BECOME THE FACE OF", "CAMPUSMART AT YOUR COLLEGE."];
-    const mobileLines = ["BECOME THE FACE OF", "CAMPUSMART AT", "YOUR COLLEGE."];
+    const initialLines = ["BECOME THE FACE OF", "KAMPUSMART AT YOUR COLLEGE."];
+    const mobileLines = ["BECOME THE FACE OF", "KAMPUSMART AT", "YOUR COLLEGE."];
 
     const getDotColor = (index: number, dark: boolean) => {
       if (dark) {

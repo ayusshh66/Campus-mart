@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { BrandName } from './BrandName';
 
 import {
   Github,
@@ -163,7 +164,7 @@ export const Footer: React.FC = () => {
                   text-white
                 "
               >
-                CampusMart
+                <BrandName />
               </span>
 
               <span
@@ -388,7 +389,7 @@ export const Footer: React.FC = () => {
           "
         >
           <TextHoverEffect
-            text="CampusMart"
+            text="KampusMart"
             className="h-full w-full"
           />
         </div>
@@ -491,7 +492,7 @@ export const Footer: React.FC = () => {
           "
         >
           <p>
-            © {currentYear} CampusMart.
+            © {currentYear} KampusMart.
             All rights reserved.
           </p>
 
@@ -501,7 +502,7 @@ export const Footer: React.FC = () => {
               text-zinc-400
             "
           >
-            CampusMart
+            <BrandName />
           </span>
         </div>
       </div>

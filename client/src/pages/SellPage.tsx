@@ -4,25 +4,28 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, Product } from '../services/api';
+import AnimatedLoadingSkeleton from '../components/ui/AnimatedLoadingSkeleton';
 import { toast } from 'sonner';
 import { ImageUploader } from '../components/ImageUploader';
-import {KineticFabricBackground} from "../components/ui/KineticFabricBackground"
-import { 
-  Tag, 
-  MapPin, 
-  Upload, 
-  CheckCircle, 
-  AlertCircle, 
-  Banknote, 
-  Check, 
-  X, 
-  Sparkles, 
+import { motion, AnimatePresence } from 'framer-motion';
+import './marketplace/marketplace.css';
+import {
+  Tag,
+  MapPin,
+  Upload,
+  CheckCircle,
+  AlertCircle,
+  Banknote,
+  Check,
+  X,
+  Sparkles,
   ArrowRight,
   ArrowLeft,
   Search,
   Package,
   HelpCircle,
-  ChevronRight
+  ChevronRight,
+  ShieldCheck
 } from 'lucide-react';
 
 interface QualityOption {
@@ -100,18 +103,58 @@ const SellPageContent: React.FC = () => {
     loadProducts();
   }, [user, navigate]);
 
-  // Categories list for filtering
-  const categories = useMemo(() => {
-    const cats = Array.from(new Set(products.map((p) => p.category)));
-    return ['All', ...cats];
-  }, [products]);
+  const SELL_CATEGORY_GROUPS = [
+    'All',
+    'Calculators',
+    'Books',
+    'Electronics',
+    'Engineering & Lab',
+  ] as const;
+
+  const matchesCategoryGroup = (product: Product, group: string): boolean => {
+    if (group === 'All') return true;
+    const cat = product.category.toLowerCase();
+    const name = product.name.toLowerCase();
+
+    if (group === 'Calculators') {
+      return cat.includes('calc') || name.includes('casio') || name.includes('calculator');
+    }
+    if (group === 'Books') {
+      return cat.includes('book') || cat.includes('note') || cat.includes('academic');
+    }
+    if (group === 'Electronics') {
+      return (
+        cat.includes('electronic') ||
+        cat.includes('tech') ||
+        cat.includes('audio') ||
+        cat.includes('gadget')
+      );
+    }
+    if (group === 'Engineering & Lab') {
+      return (
+        cat.includes('draft') ||
+        cat.includes('engineer') ||
+        cat.includes('lab') ||
+        cat.includes('kit') ||
+        cat.includes('practical') ||
+        cat.includes('tool') ||
+        cat.includes('stationery') ||
+        cat.includes('instrument')
+      );
+    }
+    return true;
+  };
 
   // Filtered products for Catalogue view
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
-      const matchesCategory = selectedCategory === 'All' || p.category === selectedCategory;
-      const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            p.description.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory = matchesCategoryGroup(p, selectedCategory);
+      const q = searchQuery.toLowerCase().trim();
+      const matchesSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
   }, [products, selectedCategory, searchQuery]);
@@ -335,7 +378,7 @@ const SellPageContent: React.FC = () => {
         name: customName.trim(),
         category: customCategory,
         condition: customCondition,
-        priceStatus: 'Price will be determined by CampusMart after review.',
+        priceStatus: 'Price will be determined by KampusMart after review.',
         collegeCode: user?.college.code,
         imageCount: customImages.length,
       });
@@ -350,35 +393,39 @@ const SellPageContent: React.FC = () => {
   // View: Success Screen for Catalogue Submission
   if (submittedSuccess) {
     return (
-      
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center animate-fade-in">
-        
-        <div className="max-w-lg mx-auto bg-[#12160F] rounded-[28px] p-8 sm:p-12 border border-[#C6DE41]/30 shadow-[0_0_50px_rgba(198,222,65,0.1)]">
-          <div className="w-16 h-16 rounded-full bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30 flex items-center justify-center mx-auto mb-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="mk-panel cm-market-grid max-w-lg mx-auto rounded-[28px] p-8 sm:p-12 shadow-xl"
+        >
+          <div className="w-16 h-16 rounded-full bg-[var(--mk-mint)] text-[var(--mk-emerald)] border border-[var(--mk-border)] flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
+          <h2 className="mk-display text-2xl sm:text-3xl font-bold text-[var(--mk-ink)] mb-2">
             Sell Request Submitted!
           </h2>
-          <p className="text-[13px] text-stone-400 leading-relaxed mb-6 tracking-tight">
-            Your request for <strong className="text-white">{submittedData?.productName}</strong> has been created.
+          <p className="text-[13px] text-[var(--mk-muted)] leading-relaxed mb-6">
+            Your request for <strong className="text-[var(--mk-ink)]">{submittedData?.productName}</strong> has been created.
             A {submittedData?.collegeCode} Campus Hero will verify your item during on-campus handover.
           </p>
 
-          <div className="inline-flex flex-col items-center p-5 rounded-[20px] bg-[#181D14] border border-white/10 mb-8 w-full max-w-xs mx-auto">
-            <span className="text-[11px] uppercase font-semibold text-stone-400">Approximate Payout</span>
-            <span className="text-3xl font-black text-[#C6DE41] mt-1 tracking-tight">
+          <div className="inline-flex flex-col items-center p-5 rounded-[20px] bg-[var(--mk-bg)] border border-[var(--mk-border)] mb-8 w-full max-w-xs mx-auto">
+            <span className="text-[11px] uppercase font-bold tracking-wider text-[var(--mk-muted)]">Approximate Payout</span>
+            <span className="mk-price-tag mk-mono-price text-3xl font-black mt-2 px-4 py-1.5 rounded-xl">
               ₹{submittedData?.estimatedPayout.toLocaleString('en-IN')}
             </span>
-            <span className="text-[11px] text-[#C6DE41]/90 font-medium mt-1">
-              📍 Handover at {submittedData?.collegeCode} Campus
+            <span className="text-[11px] text-[var(--mk-emerald)] font-semibold mt-2.5 flex items-center gap-1">
+              <MapPin className="w-3.5 h-3.5" />
+              Handover at {submittedData?.collegeCode} Campus
             </span>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/profile"
-              className="px-6 py-3 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[13px] font-bold shadow-[0_0_20px_rgba(198,222,65,0.25)] transition-all"
+              className="mk-btn-primary px-6 py-3 rounded-full text-[13px] font-bold shadow-sm"
             >
               View in My Profile
             </Link>
@@ -390,12 +437,12 @@ const SellPageContent: React.FC = () => {
                 setDescription('');
                 setImageUrls([]);
               }}
-              className="px-6 py-3 rounded-full border border-white/15 text-stone-300 hover:text-white text-[13px] font-medium hover:bg-white/5 transition-colors"
+              className="mk-btn-secondary px-6 py-3 rounded-full text-[13px] font-semibold"
             >
               Sell Another Item
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
@@ -404,43 +451,51 @@ const SellPageContent: React.FC = () => {
   if (customSubmittedSuccess) {
     return (
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center animate-fade-in">
-        <div className="max-w-lg mx-auto bg-[#12160F] rounded-[28px] p-8 sm:p-12 border border-[#C6DE41]/30 shadow-[0_0_50px_rgba(198,222,65,0.1)]">
-          <div className="w-16 h-16 rounded-full bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30 flex items-center justify-center mx-auto mb-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="mk-panel cm-market-grid max-w-lg mx-auto rounded-[28px] p-8 sm:p-12 shadow-xl"
+        >
+          <div className="w-16 h-16 rounded-full bg-[var(--mk-mint)] text-[var(--mk-emerald)] border border-[var(--mk-border)] flex items-center justify-center mx-auto mb-6">
             <CheckCircle className="w-8 h-8" />
           </div>
-          <span className="text-[11px] uppercase tracking-wider font-semibold px-3 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 inline-block mb-3">
+          <span className="text-[11px] uppercase tracking-wider font-bold px-3 py-1 rounded-full bg-[#F2D77E] text-[#171A12] border border-[#171A12]/20 inline-block mb-3">
             Pending Admin Review
           </span>
-          <h2 className="text-2xl font-bold text-white mb-2 tracking-tight">
+          <h2 className="mk-display text-2xl sm:text-3xl font-bold text-[var(--mk-ink)] mb-2">
             Custom Item Submitted!
           </h2>
-          <p className="text-[13px] text-stone-400 leading-relaxed mb-6 tracking-tight">
-            Your submission for <strong className="text-white">{customSubmittedData?.name}</strong> has been received by our campus operations team.
+          <p className="text-[13px] text-[var(--mk-muted)] leading-relaxed mb-6">
+            Your submission for <strong className="text-[var(--mk-ink)]">{customSubmittedData?.name}</strong> has been received by our campus operations team.
           </p>
 
-          <div className="inline-flex flex-col items-center p-5 rounded-[20px] bg-[#181D14] border border-white/10 mb-8 w-full max-w-sm mx-auto space-y-2">
-            <div className="flex items-center justify-between w-full text-[12px] text-stone-400 border-b border-white/10 pb-2">
+          <div className="inline-flex flex-col items-center p-5 rounded-[20px] bg-[var(--mk-bg)] border border-[var(--mk-border)] mb-8 w-full max-w-sm mx-auto space-y-2.5 text-left">
+            <div className="flex items-center justify-between w-full text-[12px] text-[var(--mk-muted)] border-b border-[var(--mk-border)] pb-2">
               <span>Category:</span>
-              <strong className="text-white">{customSubmittedData?.category}</strong>
+              <strong className="text-[var(--mk-ink)]">{customSubmittedData?.category}</strong>
             </div>
-            <div className="flex items-center justify-between w-full text-[12px] text-stone-400 border-b border-white/10 pb-2">
+            <div className="flex items-center justify-between w-full text-[12px] text-[var(--mk-muted)] border-b border-[var(--mk-border)] pb-2">
               <span>Condition:</span>
-              <strong className="text-white">{customSubmittedData?.condition}</strong>
+              <strong className="text-[var(--mk-ink)]">{customSubmittedData?.condition}</strong>
             </div>
-            <div className="flex items-center justify-between w-full text-[12px] text-stone-400 border-b border-white/10 pb-2">
+            <div className="flex items-center justify-between gap-2 w-full text-[12px] text-[var(--mk-muted)] border-b border-[var(--mk-border)] pb-2">
               <span>Payout Valuation:</span>
-              <strong className="text-[#C6DE41] text-[12px] font-bold">Price will be determined by CampusMart after review.</strong>
+              <strong className="text-[var(--mk-emerald)] text-right font-bold">Price will be determined by KampusMart after review.</strong>
             </div>
-            <div className="flex items-center justify-between w-full text-[12px] text-stone-400 pt-1">
+            <div className="flex items-center justify-between w-full text-[12px] text-[var(--mk-muted)] pt-0.5">
               <span>Campus Handover:</span>
-              <strong className="text-white">📍 {customSubmittedData?.collegeCode}</strong>
+              <strong className="text-[var(--mk-ink)] flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
+                {customSubmittedData?.collegeCode}
+              </strong>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
               to="/profile"
-              className="px-6 py-3 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[13px] font-bold shadow-[0_0_20px_rgba(198,222,65,0.25)] transition-all"
+              className="mk-btn-primary px-6 py-3 rounded-full text-[13px] font-bold shadow-sm"
             >
               Track in My Profile
             </Link>
@@ -452,88 +507,106 @@ const SellPageContent: React.FC = () => {
                 setCustomImages([]);
                 setCustomError(null);
               }}
-              className="px-6 py-3 rounded-full border border-white/15 text-stone-300 hover:text-white text-[13px] font-medium hover:bg-white/5 transition-colors"
+              className="mk-btn-secondary px-6 py-3 rounded-full text-[13px] font-semibold"
             >
               Submit Another Item
             </button>
           </div>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+    <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
       
       {/* VIEW 1: CATALOGUE OR CUSTOM SELLING VIEW */}
       {!selectedProduct && (
-        <div className="space-y-8">
+        <div className="space-y-7">
           
           {/* Top Pill Mode Switcher */}
-          <div className="flex p-1 bg-[#12160F] border border-white/10 rounded-full max-w-md shadow-inner">
+          <div className="flex p-1.5 bg-[var(--mk-paper)] border-[1.5px] border-[var(--mk-border)] rounded-full max-w-md shadow-sm">
             <button
               type="button"
               onClick={() => setSellMode('catalog')}
-              className={`flex-1 py-2 px-4 rounded-full text-[12px] font-semibold flex items-center justify-center gap-2 transition-all ${
+              className={`relative flex-1 py-2.5 px-4 rounded-full text-[12px] font-bold flex items-center justify-center gap-2 transition-colors ${
                 sellMode === 'catalog'
-                  ? 'bg-[#C6DE41] text-[#090B09] shadow-[0_0_15px_rgba(198,222,65,0.3)]'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'text-[var(--mk-pill-active-ink)]'
+                  : 'text-[var(--mk-muted)] hover:text-[var(--mk-ink)]'
               }`}
             >
-              <Tag className="w-3.5 h-3.5" />
-              <span>Catalog Gear</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold hidden sm:inline ${
-                sellMode === 'catalog' ? 'bg-[#090B09]/20 text-[#090B09]' : 'bg-white/10 text-stone-300'
-              }`}>Instant Quote</span>
+              {sellMode === 'catalog' && (
+                <motion.span
+                  layoutId="sell-mode-pill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-[var(--mk-pill-active-bg)] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                <Tag className="w-3.5 h-3.5" />
+                <span>Catalog Gear</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold hidden sm:inline ${
+                  sellMode === 'catalog' ? 'bg-[#F2D77E] text-[#171A12]' : 'bg-[var(--mk-warm)] text-[var(--mk-muted)]'
+                }`}>Instant Quote</span>
+              </span>
             </button>
             <button
               type="button"
               onClick={() => setSellMode('custom')}
-              className={`flex-1 py-2 px-4 rounded-full text-[12px] font-semibold flex items-center justify-center gap-2 transition-all ${
+              className={`relative flex-1 py-2.5 px-4 rounded-full text-[12px] font-bold flex items-center justify-center gap-2 transition-colors ${
                 sellMode === 'custom'
-                  ? 'bg-[#C6DE41] text-[#090B09] shadow-[0_0_15px_rgba(198,222,65,0.3)]'
-                  : 'text-stone-400 hover:text-white'
+                  ? 'text-[var(--mk-pill-active-ink)]'
+                  : 'text-[var(--mk-muted)] hover:text-[var(--mk-ink)]'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Custom Listing</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-semibold hidden sm:inline ${
-                sellMode === 'custom' ? 'bg-[#090B09]/20 text-[#090B09]' : 'bg-white/10 text-stone-300'
-              }`}>Any Item</span>
+              {sellMode === 'custom' && (
+                <motion.span
+                  layoutId="sell-mode-pill"
+                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-[var(--mk-pill-active-bg)] shadow-sm"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Custom Listing</span>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold hidden sm:inline ${
+                  sellMode === 'custom' ? 'bg-[#F2D77E] text-[#171A12]' : 'bg-[var(--mk-warm)] text-[var(--mk-muted)]'
+                }`}>Any Item</span>
+              </span>
             </button>
           </div>
 
           {/* OPTION A: SELL ANY CUSTOM ITEM */}
           {sellMode === 'custom' && (
-            <div className="max-w-2xl mx-auto space-y-8 animate-fade-in">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div className="max-w-2xl mx-auto space-y-7 animate-fade-in">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--mk-border)] pb-6">
                 <div>
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-[#C6DE41] uppercase tracking-wider mb-1">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] border border-[var(--mk-border)] text-[11px] font-bold uppercase tracking-wider mb-2">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
                     <span>Custom Campus Listing</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                    Sell Any Student Gear
+                  <h2 className="mk-display text-3xl sm:text-4xl font-extrabold text-[var(--mk-ink)]">
+                    Sell any student <em className="mk-serif-accent">gear.</em>
                   </h2>
-                  <p className="text-[13px] text-stone-400 mt-1 max-w-xl tracking-tight">
+                  <p className="text-[13px] text-[var(--mk-muted)] mt-1.5 max-w-xl leading-relaxed">
                     Submit any second-hand textbook, scientific calculator, engineering tool, or dorm gear. Our team will review and publish it to the {user?.college?.code} marketplace.
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#12160F] border border-white/10 text-white text-[12px] font-medium shadow-sm shrink-0">
-                  <MapPin className="w-3.5 h-3.5 text-[#C6DE41]" />
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--mk-paper)] border border-[var(--mk-border)] text-[var(--mk-ink)] text-[12px] font-semibold shadow-sm shrink-0">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
                   <span>{user?.college?.code}</span>
                 </div>
               </div>
 
-              <form onSubmit={handleCustomSubmit} className="bg-[#12160F] rounded-[28px] p-6 sm:p-8 border border-white/10 shadow-xl space-y-6">
+              <form onSubmit={handleCustomSubmit} className="mk-panel rounded-[28px] p-6 sm:p-8 space-y-6">
                 {customError && (
-                  <div className="p-4 rounded-[20px] bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[12px] font-medium flex items-center justify-between gap-2">
+                  <div className="p-4 rounded-[20px] bg-rose-500/10 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-[12px] font-medium flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                      <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
                       <span>{customError}</span>
                     </div>
-                    <button type="button" onClick={() => setCustomError(null)} className="text-rose-400 hover:text-white">
+                    <button type="button" onClick={() => setCustomError(null)} className="text-rose-500 hover:opacity-80">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -541,8 +614,8 @@ const SellPageContent: React.FC = () => {
 
                 {/* Item Name */}
                 <div>
-                  <label className="block text-[12px] font-semibold text-stone-200 mb-1.5 tracking-tight">
-                    Item Name <span className="text-[#C6DE41]">*</span>
+                  <label className="block text-[12px] font-bold text-[var(--mk-ink)] mb-1.5 tracking-tight">
+                    Item Name <span className="text-[var(--mk-emerald)]">*</span>
                   </label>
                   <SmoothInput
                     type="text"
@@ -550,43 +623,43 @@ const SellPageContent: React.FC = () => {
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
                     placeholder="e.g. Casio fx-991CW Calculator, Mini Drafter, Chemistry Lab Coat..."
-                    className="w-full px-4 py-2.5 text-[13px] rounded-full border border-white/15 bg-[#181D14] text-white placeholder:text-stone-500 focus:outline-none focus:border-[#C6DE41]"
+                    className="mk-input w-full px-4 py-2.5 text-[13px] rounded-full"
                   />
                 </div>
 
-                {/* Category & Expected Price */}
+                {/* Category & Admin Valuation Notice */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[12px] font-semibold text-stone-200 mb-1.5 tracking-tight">
-                      Category <span className="text-[#C6DE41]">*</span>
+                    <label className="block text-[12px] font-bold text-[var(--mk-ink)] mb-1.5 tracking-tight">
+                      Category <span className="text-[var(--mk-emerald)]">*</span>
                     </label>
                     <select
                       value={customCategory}
                       onChange={(e) => setCustomCategory(e.target.value)}
-                      className="w-full px-4 py-2.5 text-[13px] rounded-full border border-white/15 bg-[#181D14] focus:outline-none focus:border-[#C6DE41] font-medium text-white"
+                      className="mk-input w-full px-4 py-2.5 text-[13px] rounded-full font-medium"
                     >
-                      <option value="Books & Academic" className="bg-[#12160F] text-white">Books & Academic</option>
-                      <option value="Electronics & Tech" className="bg-[#12160F] text-white">Electronics & Tech</option>
-                      <option value="Engineering & Lab Tools" className="bg-[#12160F] text-white">Engineering & Lab Tools</option>
-                      <option value="Cycles & Mobility" className="bg-[#12160F] text-white">Cycles & Mobility</option>
-                      <option value="Hostel & Dorm Essentials" className="bg-[#12160F] text-white">Hostel & Dorm Essentials</option>
-                      <option value="Stationery & Instruments" className="bg-[#12160F] text-white">Stationery & Instruments</option>
-                      <option value="Other Essentials" className="bg-[#12160F] text-white">Other Essentials</option>
+                      <option value="Books & Academic">Books & Academic</option>
+                      <option value="Electronics & Tech">Electronics & Tech</option>
+                      <option value="Engineering & Lab Tools">Engineering & Lab Tools</option>
+                      <option value="Cycles & Mobility">Cycles & Mobility</option>
+                      <option value="Hostel & Dorm Essentials">Hostel & Dorm Essentials</option>
+                      <option value="Stationery & Instruments">Stationery & Instruments</option>
+                      <option value="Other Essentials">Other Essentials</option>
                     </select>
                   </div>
 
-                  <div className="rounded-2xl border border-[#C6DE41]/30 bg-[#181D14] p-3.5 flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-xl bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="cm-market-grid rounded-2xl border border-[var(--mk-border)] bg-[var(--mk-mint)]/55 p-3.5 flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#F2D77E] text-[#171A12] border border-[#171A12]/20 flex items-center justify-center shrink-0 mt-0.5">
                       <Banknote className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-[#C6DE41]">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--mk-emerald)]">
                         Admin-Determined Valuation
                       </span>
-                      <p className="text-[12px] font-semibold text-white mt-0.5">
-                        Price will be determined by CampusMart after review.
+                      <p className="text-[12px] font-bold text-[var(--mk-ink)] mt-0.5">
+                        Price will be determined by KampusMart after review.
                       </p>
-                      <p className="text-[11px] text-stone-400 mt-0.5 leading-snug">
+                      <p className="text-[11px] text-[var(--mk-muted)] mt-0.5 leading-snug">
                         Our operations team reviews your photos, category, and condition to assign a fair guaranteed cash payout and campus listing price.
                       </p>
                     </div>
@@ -595,46 +668,51 @@ const SellPageContent: React.FC = () => {
 
                 {/* Condition Assessment */}
                 <div>
-                  <label className="block text-[12px] font-semibold text-stone-200 mb-2 tracking-tight">
-                    Condition Assessment <span className="text-[#C6DE41]">*</span>
+                  <label className="block text-[12px] font-bold text-[var(--mk-ink)] mb-2 tracking-tight">
+                    Condition Assessment <span className="text-[var(--mk-emerald)]">*</span>
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
                       { value: 'Like New', label: 'Like New', desc: 'Pristine, almost unused.' },
                       { value: 'Good', label: 'Good Condition', desc: 'Normal wear, 100% works.' },
                       { value: 'Used', label: 'Used / Fair', desc: 'Visible marks, functional.' },
-                    ].map((c) => (
-                      <div
-                        key={c.value}
-                        onClick={() => setCustomCondition(c.value)}
-                        className={`p-3.5 rounded-[20px] border cursor-pointer transition-all ${
-                          customCondition === c.value
-                            ? 'border-[#C6DE41] bg-[#C6DE41]/10 shadow-[0_0_15px_rgba(198,222,65,0.1)]'
-                            : 'border-white/10 hover:border-white/25 bg-[#181D14]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className={`font-semibold text-[13px] ${customCondition === c.value ? 'text-[#C6DE41]' : 'text-white'}`}>{c.label}</span>
-                          <div
-                            className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                              customCondition === c.value
-                                ? 'border-[#C6DE41] bg-[#C6DE41]'
-                                : 'border-white/30'
-                            }`}
-                          >
-                            {customCondition === c.value && <div className="w-1.5 h-1.5 bg-[#090B09] rounded-full" />}
+                    ].map((c) => {
+                      const active = customCondition === c.value;
+                      return (
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.985 }}
+                          key={c.value}
+                          onClick={() => setCustomCondition(c.value)}
+                          className={`p-3.5 rounded-[20px] border text-left cursor-pointer transition-all ${
+                            active
+                              ? 'border-[var(--mk-emerald)] bg-[var(--mk-mint)]/75 shadow-sm'
+                              : 'border-[var(--mk-border)] hover:border-[var(--mk-emerald)]/60 bg-[var(--mk-bg)]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className={`font-bold text-[13px] ${active ? 'text-[#153E2C] dark:text-[#C6DE41]' : 'text-[var(--mk-ink)]'}`}>{c.label}</span>
+                            <div
+                              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                                active
+                                  ? 'border-[var(--mk-emerald)] bg-[var(--mk-emerald)]'
+                                  : 'border-[var(--mk-muted)]/40'
+                              }`}
+                            >
+                              {active && <div className="w-1.5 h-1.5 bg-[var(--mk-accent-ink)] rounded-full" />}
+                            </div>
                           </div>
-                        </div>
-                        <p className="text-[11px] text-stone-400">{c.desc}</p>
-                      </div>
-                    ))}
+                          <p className="text-[11px] text-[var(--mk-muted)]">{c.desc}</p>
+                        </motion.button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-[12px] font-semibold text-stone-200 mb-1.5 tracking-tight">
-                    Item Description <span className="text-[#C6DE41]">*</span>
+                  <label className="block text-[12px] font-bold text-[var(--mk-ink)] mb-1.5 tracking-tight">
+                    Item Description <span className="text-[var(--mk-emerald)]">*</span>
                   </label>
                   <textarea
                     rows={3}
@@ -642,7 +720,7 @@ const SellPageContent: React.FC = () => {
                     value={customDescription}
                     onChange={(e) => setCustomDescription(e.target.value)}
                     placeholder="e.g. Bought last semester for IT branch. Clean, all original parts present."
-                    className="w-full p-3.5 text-[13px] rounded-[20px] border border-white/15 bg-[#181D14] text-white placeholder:text-stone-500 focus:outline-none focus:border-[#C6DE41] resize-none"
+                    className="mk-input w-full p-3.5 text-[13px] rounded-[20px] resize-none"
                   />
                 </div>
 
@@ -660,9 +738,9 @@ const SellPageContent: React.FC = () => {
                 <button
                   type="submit"
                   disabled={customSubmitting}
-                  className="w-full py-4 px-6 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[14px] shadow-[0_0_25px_rgba(198,222,65,0.3)] hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="mk-btn-primary w-full py-4 px-6 rounded-full font-bold text-[14px] shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
                 >
-                  <Sparkles className="w-4 h-4 text-[#090B09]" />
+                  <Sparkles className="w-4 h-4" />
                   <span>{customSubmitting ? 'Submitting Item for Review...' : 'Submit Custom Item for Listing'}</span>
                 </button>
               </form>
@@ -671,86 +749,97 @@ const SellPageContent: React.FC = () => {
 
           {/* OPTION B: CATALOGUE WE ARE BUYING VIEW */}
           {sellMode === 'catalog' && (
-            <div className="space-y-8 animate-fade-in">
-              {/* Header Banner */}
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-6">
-                <div>
-                  <div className="flex items-center gap-2 text-[12px] font-bold text-[#C6DE41] uppercase tracking-wider mb-1">
-                    <Tag className="w-3.5 h-3.5" />
+            <div className="space-y-7 animate-fade-in">
+              {/* Editorial Header Banner */}
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[var(--mk-border)] pb-6">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] border border-[var(--mk-border)] text-[11px] font-bold uppercase tracking-wider">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
                     <span>Instant Valuation Catalog</span>
                   </div>
-                  <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                    Sell Your Campus Essentials
+                  <h1 className="mk-display text-3xl sm:text-5xl font-extrabold text-[var(--mk-ink)]">
+                    Done with it? Someone else <em className="mk-serif-accent">needs it.</em>
                   </h1>
-                  <p className="text-[13px] text-stone-400 mt-1 max-w-xl tracking-tight">
-                    Select the item you want to sell from our official campus inventory. 
+                  <p className="text-[13px] sm:text-[14px] text-[var(--mk-muted)] max-w-xl leading-relaxed">
+                    Select the item you want to sell from our official campus inventory.
                     Answer a quick diagnostic questionnaire to receive your guaranteed cashout quote.
                   </p>
                 </div>
 
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#12160F] border border-white/10 text-white text-[12px] font-medium shadow-sm shrink-0">
-                  <MapPin className="w-3.5 h-3.5 text-[#C6DE41]" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[var(--mk-paper)] border border-[var(--mk-border)] text-[var(--mk-ink)] text-[12px] font-semibold shadow-sm shrink-0 self-start md:self-end">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
                   <span>Selling at {user?.college?.code}</span>
                 </div>
               </div>
 
               {/* Search & Category Filter Strip */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                {/* Search Bar */}
-                <div className="relative flex-grow max-w-md">
-                  <Search className="w-4 h-4 text-stone-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <div className="mk-toolbar rounded-[24px] p-4 sm:p-5 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 lg:gap-4">
+                {/* Expanded Search Bar (40-50% desktop width, full width on tablet/mobile) */}
+                <div className="relative w-full lg:w-[44%] lg:min-w-[300px] lg:shrink-0">
+                  <Search className="w-4 h-4 text-[var(--mk-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <SmoothInput
                     type="text"
-                    placeholder="Search items we are buying (e.g. Casio, Drafter)..."
+                    placeholder="Search items we are buying (e.g. Casio, Drafter, Books)..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 text-[13px] rounded-full border border-white/15 bg-[#12160F] text-white placeholder:text-stone-500 focus:outline-none focus:border-[#C6DE41]"
+                    className="mk-input w-full pl-10 pr-9 py-2.5 text-[13px] rounded-full"
                   />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white"
+                      aria-label="Clear search"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--mk-muted)] hover:text-[var(--mk-ink)]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>
 
-                {/* Category Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedCategory(cat)}
-                      className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap transition-all ${
-                        selectedCategory === cat
-                          ? 'bg-[#C6DE41] text-[#090B09] font-bold shadow-[0_0_12px_rgba(198,222,65,0.3)]'
-                          : 'bg-[#12160F] border border-white/10 text-stone-400 hover:text-white'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                {/* Five Grouped Category Pills */}
+                <div className="flex-1 flex flex-wrap lg:flex-nowrap items-center justify-start lg:justify-end gap-2">
+                  {SELL_CATEGORY_GROUPS.map((cat) => {
+                    const isSelected = selectedCategory === cat;
+                    return (
+                      <button
+                        key={cat}
+                        onClick={() => setSelectedCategory(cat)}
+                        className={`relative px-3.5 py-2 rounded-full text-[12px] font-bold whitespace-nowrap transition-colors shrink-0 ${
+                          isSelected
+                            ? 'text-[var(--mk-pill-active-ink)]'
+                            : 'bg-[var(--mk-pill-bg)] border border-[var(--mk-border)] text-[var(--mk-pill-ink)] hover:border-[var(--mk-emerald)]'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="sell-category-pill"
+                            transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 rounded-full bg-[var(--mk-pill-active-bg)] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">{cat}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Catalogue Grid */}
+              {/* Catalogue Grid (Preserved Tilt3DCard Hover Animations) */}
               {loading ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-80 bg-[#12160F] rounded-[28px] border border-white/10 p-3 animate-pulse" />
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                  <AnimatedLoadingSkeleton
+  message="Preparing the campus selling catalog..."
+/>
                 </div>
               ) : filteredProducts.length === 0 ? (
-                <div className="bg-[#12160F] rounded-[28px] p-12 text-center border border-white/10 shadow-lg">
-                  <Package className="w-12 h-12 text-stone-500 mx-auto mb-3" />
-                  <h3 className="font-semibold text-white text-base tracking-tight">No catalog items found</h3>
-                  <p className="text-[12px] text-stone-400 mt-1">
+                <div className="mk-panel rounded-[28px] p-12 text-center border-dashed">
+                  <Package className="w-12 h-12 text-[var(--mk-muted)] mx-auto mb-3" />
+                  <h3 className="mk-display font-bold text-[var(--mk-ink)] text-lg">No catalog items found</h3>
+                  <p className="text-[12px] text-[var(--mk-muted)] mt-1">
                     Try searching for another keyword or submit it as a custom listing below.
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                   {filteredProducts.map((p) => {
                     const maxVal = p.upto_buy_price || p.buy_price;
 
@@ -758,14 +847,14 @@ const SellPageContent: React.FC = () => {
                       <Tilt3DCard key={p.id}>
                         <div
                           onClick={() => p.is_buying_enabled && handleSelectProduct(p)}
-                          className={`h-full bg-[#12160F] rounded-[28px] p-3 border transition-all flex flex-col justify-between group shadow-lg hover:shadow-2xl ${
+                          className={`mk-card h-full rounded-[24px] p-3 sm:p-3.5 transition-all flex flex-row sm:flex-col justify-between gap-3.5 sm:gap-3 group ${
                             p.is_buying_enabled
-                              ? 'border-white/10 hover:border-[#C6DE41]/50 cursor-pointer'
-                              : 'border-white/5 opacity-60'
+                              ? 'cursor-pointer hover:-translate-y-1'
+                              : 'opacity-65'
                           }`}
                         >
-                          {/* 20px radius Inner Image */}
-                          <div className="relative aspect-square w-full rounded-[20px] bg-[#181D14] overflow-hidden">
+                          {/* Polaroid-inspired Inner Image */}
+                          <div className="relative w-28 sm:w-full aspect-square sm:aspect-[4/3] shrink-0 rounded-[16px] mk-photo-frame overflow-hidden">
                             <img
                               src={p.image_url}
                               alt={p.name}
@@ -773,18 +862,18 @@ const SellPageContent: React.FC = () => {
                                 p.is_buying_enabled ? 'group-hover:scale-105' : ''
                               }`}
                             />
-                            <div className="absolute top-2.5 left-2.5">
-                              <span className="px-2.5 py-1 rounded-full bg-[#090B09]/80 backdrop-blur-sm text-stone-200 border border-white/10 text-[11px] font-medium shadow-sm">
+                            <div className="hidden sm:block absolute top-2.5 left-2.5">
+                              <span className="px-2.5 py-1 rounded-full bg-[#FCFBF7]/95 dark:bg-[#101A14]/95 text-[#153E2C] dark:text-[#F3F5EA] border border-[var(--mk-border)] text-[10px] font-bold uppercase tracking-wide shadow-sm">
                                 {p.category}
                               </span>
                             </div>
-                            <div className="absolute top-2.5 right-2.5">
+                            <div className="hidden sm:block absolute top-2.5 right-2.5">
                               {p.is_buying_enabled ? (
-                                <span className="px-2.5 py-0.5 rounded-full bg-[#C6DE41]/20 text-[#C6DE41] border border-[#C6DE41]/40 text-[10px] font-bold shadow-sm flex items-center gap-1">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#D8EBCD] dark:bg-[#15211A]/95 text-[#153E2C] dark:text-[#C6DE41] border border-[#18803D]/25 dark:border-[#C6DE41]/45 text-[10px] font-bold shadow-sm flex items-center gap-1">
                                   <Check className="w-3 h-3 stroke-[3]" /> Buying
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-0.5 rounded-full bg-black/70 text-stone-400 text-[10px] font-medium">
+                                <span className="px-2.5 py-0.5 rounded-full bg-[#EAE5D6] dark:bg-[#101A14]/95 text-[#464E43] dark:text-[#AEB8AF] border border-transparent dark:border-[#232C27] text-[10px] font-semibold">
                                   Quota Full
                                 </span>
                               )}
@@ -792,23 +881,26 @@ const SellPageContent: React.FC = () => {
                           </div>
 
                           {/* Content Area */}
-                          <div className="pt-3 px-1 pb-1 flex flex-col flex-grow justify-between gap-3">
+                          <div className="flex flex-col flex-grow justify-between gap-2.5 min-w-0 py-0.5 sm:px-0.5">
                             <div>
-                              <h3 className="text-[15px] font-semibold text-white group-hover:text-[#C6DE41] transition-colors tracking-tight line-clamp-1">
+                              <span className="sm:hidden text-[10px] font-bold uppercase tracking-wider text-[var(--mk-card-muted)] block mb-0.5">
+                                {p.category}
+                              </span>
+                              <h3 className="mk-display text-[15px] sm:text-[16px] font-bold text-[var(--mk-card-ink)] transition-colors line-clamp-1">
                                 {p.name}
                               </h3>
-                              <p className="text-[12px] text-stone-400 line-clamp-2 mt-0.5 leading-relaxed tracking-tight">
+                              <p className="text-[12px] text-[var(--mk-card-muted)] line-clamp-2 mt-0.5 leading-relaxed">
                                 {p.description}
                               </p>
                             </div>
 
                             {/* Price & Action */}
-                            <div className="pt-2 border-t border-white/10 flex items-center justify-between">
+                            <div className="pt-2.5 border-t border-[#171A12]/10 dark:border-[#26352B] flex items-center justify-between gap-2">
                               <div>
-                                <span className="text-[10px] uppercase font-semibold text-stone-400 block tracking-wider">
+                                <span className="text-[10px] uppercase font-bold text-[var(--mk-card-muted)] block tracking-wider">
                                   Get Up To
                                 </span>
-                                <span className="text-xl font-black text-[#C6DE41] tracking-tight">
+                                <span className="mk-price-tag mk-mono-price inline-block mt-0.5 px-2 py-0.5 rounded-lg text-[15px] sm:text-[17px] font-bold leading-tight">
                                   ₹{maxVal.toLocaleString('en-IN')}
                                 </span>
                               </div>
@@ -816,13 +908,13 @@ const SellPageContent: React.FC = () => {
                               {p.is_buying_enabled ? (
                                 <button
                                   type="button"
-                                  className="px-3.5 py-1.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[12px] font-bold shadow-[0_0_12px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1"
+                                  className="px-3.5 py-1.5 rounded-full bg-[#153E2C] hover:bg-[#18803D] text-[#FCFBF7] dark:bg-[#C6DE41] dark:hover:bg-[#D6F04A] dark:text-[#101A14] text-[12px] font-bold shadow-sm transition-all flex items-center gap-1 shrink-0"
                                 >
                                   <span>Sell This</span>
                                   <ArrowRight className="w-3.5 h-3.5" />
                                 </button>
                               ) : (
-                                <span className="text-[11px] text-stone-500 font-medium px-3 py-1 rounded-full bg-[#181D14]">
+                                <span className="text-[11px] text-[var(--mk-card-muted)] font-semibold px-3 py-1 rounded-full bg-[#EAE5D6] dark:bg-[#101A14] border border-transparent dark:border-[#232C27]">
                                   Full
                                 </span>
                               )}
@@ -836,23 +928,23 @@ const SellPageContent: React.FC = () => {
               )}
 
               {/* Custom Item Promo Strip */}
-              <div className="bg-[#12160F] rounded-[28px] p-5 border border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="mk-panel rounded-[26px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#C6DE41]/10 text-[#C6DE41] border border-[#C6DE41]/20 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[var(--mk-mint)] text-[var(--mk-emerald)] border border-[var(--mk-border)] flex items-center justify-center shrink-0">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[13px] font-semibold text-white block tracking-tight">Selling something not listed here?</span>
-                    <span className="text-[12px] text-stone-400 tracking-tight">Submit any second-hand book, tool, or electronics kit as a custom listing!</span>
+                    <span className="text-[13px] font-bold text-[var(--mk-ink)] block tracking-tight">Selling something not listed here?</span>
+                    <span className="text-[12px] text-[var(--mk-muted)] tracking-tight">Submit any second-hand book, tool, or electronics kit as a custom listing!</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSellMode('custom')}
-                  className="px-4 py-2 rounded-full bg-[#181D14] hover:bg-white/10 border border-white/15 text-white text-[12px] font-semibold transition-all shrink-0 flex items-center gap-1.5"
+                  className="mk-btn-secondary px-4 py-2 rounded-full text-[12px] font-bold shrink-0 flex items-center gap-1.5"
                 >
                   <span>Sell Custom Item</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#C6DE41]" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
                 </button>
               </div>
             </div>
@@ -868,332 +960,362 @@ const SellPageContent: React.FC = () => {
           <div className="flex items-center justify-between">
             <button
               onClick={handleBackToCatalogue}
-              className="inline-flex items-center gap-1.5 text-[12px] font-medium text-stone-400 hover:text-white transition-colors px-3 py-1.5 rounded-full hover:bg-white/5"
+              className="mk-btn-secondary inline-flex items-center gap-1.5 text-[12px] font-semibold px-3.5 py-1.5 rounded-full"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Catalog</span>
             </button>
 
-            <span className="text-[12px] text-stone-400 font-medium">
-              Step {currentStep + 1} of {totalStepsCount}
+            <span className="mk-mono-price text-[12px] text-[var(--mk-muted)] font-bold">
+              Step {currentStep + 1} / {totalStepsCount}
             </span>
           </div>
 
           {/* Selected Item Mini-Banner */}
-          <div className="p-4 rounded-[28px] bg-[#12160F] border border-white/10 shadow-lg flex items-center justify-between gap-4">
+          <div className="mk-panel p-4 rounded-[24px] flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={selectedProduct.image_url}
                 alt={selectedProduct.name}
-                className="w-12 h-12 rounded-[14px] object-cover border border-white/10 shrink-0"
+                className="w-12 h-12 rounded-[14px] object-cover border border-[var(--mk-border)] shrink-0"
               />
               <div className="min-w-0">
-                <span className="text-[10px] font-bold text-[#C6DE41] uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-[var(--mk-emerald)] uppercase tracking-wider block">
                   {selectedProduct.category}
                 </span>
-                <h2 className="text-[14px] font-semibold text-white truncate tracking-tight">
+                <h2 className="mk-display text-[15px] font-bold text-[var(--mk-ink)] truncate">
                   {selectedProduct.name}
                 </h2>
               </div>
             </div>
 
             <div className="text-right shrink-0">
-              <span className="text-[10px] uppercase font-medium text-stone-400 block">Maximum Value</span>
-              <span className="text-base font-black text-[#C6DE41] tracking-tight">
+              <span className="text-[10px] uppercase font-bold text-[var(--mk-muted)] block">Maximum Value</span>
+              <span className="mk-price-tag mk-mono-price inline-block mt-0.5 px-2.5 py-0.5 rounded-lg text-sm font-bold">
                 Up to ₹{maxPrice.toLocaleString('en-IN')}
               </span>
             </div>
           </div>
 
           {/* Step Progress Bar */}
-          <div className="w-full bg-[#181D14] h-1.5 rounded-full overflow-hidden border border-white/10">
+          <div className="w-full bg-[var(--mk-warm)] h-2 rounded-full overflow-hidden border border-[var(--mk-border)]">
             <div
-              className="bg-[#C6DE41] shadow-[0_0_8px_#C6DE41] h-full transition-all duration-300 rounded-full"
+              className="bg-[var(--mk-emerald)] h-full transition-all duration-300 rounded-full"
               style={{ width: `${((currentStep + 1) / totalStepsCount) * 100}%` }}
             />
           </div>
 
           {error && (
-            <div className="p-4 rounded-[20px] bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[12px] font-medium flex items-center gap-2">
+            <div className="p-4 rounded-[20px] bg-rose-500/10 border border-rose-500/35 text-rose-700 dark:text-rose-300 text-[12px] font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* PHASE A: SEQUENTIAL QUESTIONS */}
-          {currentStep < totalQuestionSteps && (
-            <div className="bg-[#12160F] rounded-[28px] p-6 sm:p-8 border border-white/10 shadow-lg space-y-6">
-              {(() => {
-                const q = activeQuestions[currentStep];
-                const currentAnswer = qualityAnswers[q.id];
+          <AnimatePresence mode="wait">
+            {/* PHASE A: SEQUENTIAL QUESTIONS */}
+            {currentStep < totalQuestionSteps && (
+              <motion.div
+                key={`step-${currentStep}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="mk-panel rounded-[28px] p-6 sm:p-8 space-y-6"
+              >
+                {(() => {
+                  const q = activeQuestions[currentStep];
+                  const currentAnswer = qualityAnswers[q.id];
 
-                return (
-                  <>
-                    <div>
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6DE41]/10 text-[#C6DE41] text-[11px] font-bold uppercase tracking-wider mb-2 border border-[#C6DE41]/20">
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        <span>Question {currentStep + 1} of {totalQuestionSteps}</span>
+                  return (
+                    <>
+                      <div>
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] text-[11px] font-bold uppercase tracking-wider mb-2 border border-[var(--mk-border)]">
+                          <HelpCircle className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
+                          <span>Question {currentStep + 1} of {totalQuestionSteps}</span>
+                        </div>
+                        <h3 className="mk-display text-xl sm:text-2xl font-bold text-[var(--mk-ink)]">
+                          {q.question}
+                        </h3>
+                        <p className="text-[12px] text-[var(--mk-muted)] mt-1">
+                          Select the option that best reflects the condition of your item.
+                        </p>
                       </div>
-                      <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                        {q.question}
-                      </h3>
-                      <p className="text-[12px] text-stone-400 mt-1 tracking-tight">
-                        Select the option that best reflects the condition of your item.
-                      </p>
-                    </div>
 
-                    {/* Option Cards */}
-                    <div className="space-y-3 pt-2">
-                      {q.options.map((opt, oIdx) => {
-                        const isSelected = currentAnswer?.label === opt.label;
+                      {/* Option Cards */}
+                      <div className="space-y-3 pt-1">
+                        {q.options.map((opt, oIdx) => {
+                          const isSelected = currentAnswer?.label === opt.label;
 
-                        return (
-                          <button
-                            type="button"
-                            key={oIdx}
-                            onClick={() => handleAnswerSelect(q.id, opt)}
-                            className={`w-full p-4 rounded-[20px] border text-left transition-all flex items-start gap-3.5 ${
-                              isSelected
-                                ? 'bg-[#C6DE41]/10 border-[#C6DE41] shadow-[0_0_15px_rgba(198,222,65,0.1)]'
-                                : 'bg-[#181D14] border-white/10 text-white hover:border-white/25'
-                            }`}
-                          >
-                            <div className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                              isSelected
-                                ? 'border-[#C6DE41] bg-[#C6DE41]'
-                                : 'border-white/30 bg-transparent'
-                            }`}>
-                              {isSelected && (
-                                <div className="w-2 h-2 rounded-full bg-[#090B09]" />
-                              )}
-                            </div>
-
-                            <div className="flex-grow min-w-0">
-                              <span className={`block text-[14px] font-semibold tracking-tight ${isSelected ? 'text-[#C6DE41]' : 'text-white'}`}>
-                                {opt.label}
-                              </span>
-                              {opt.description && (
-                                <span className="block text-[12px] text-stone-400 mt-0.5 leading-snug tracking-tight">
-                                  {opt.description}
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Overall Condition Preset on First Question */}
-                    {currentStep === 0 && (
-                      <div className="pt-4 border-t border-white/10">
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-stone-400 mb-2">
-                          Overall Item Grade
-                        </label>
-                        <div className="grid grid-cols-3 gap-2.5">
-                          {[
-                            { grade: 'Like New', desc: 'Flawless' },
-                            { grade: 'Good', desc: 'Regular wear' },
-                            { grade: 'Used', desc: 'Heavy marks' },
-                          ].map((item) => (
-                            <button
+                          return (
+                            <motion.button
                               type="button"
-                              key={item.grade}
-                              onClick={() => setCondition(item.grade)}
-                              className={`p-2.5 rounded-[16px] border text-center transition-all ${
-                                condition === item.grade
-                                  ? 'border-[#C6DE41] bg-[#C6DE41]/15 text-[#C6DE41] font-bold shadow-sm'
-                                  : 'border-white/10 bg-[#181D14] text-stone-400 hover:text-white'
+                              whileTap={{ scale: 0.99 }}
+                              key={oIdx}
+                              onClick={() => handleAnswerSelect(q.id, opt)}
+                              className={`w-full p-4 rounded-[20px] border text-left transition-all flex items-start gap-3.5 ${
+                                isSelected
+                                  ? 'bg-[var(--mk-mint)]/80 border-[var(--mk-emerald)] shadow-sm'
+                                  : 'bg-[var(--mk-bg)] border-[var(--mk-border)] text-[var(--mk-ink)] hover:border-[var(--mk-emerald)]/60'
                               }`}
                             >
-                              <span className="block text-[12px] font-semibold">{item.grade}</span>
-                              <span className="block text-[10px] text-stone-400 mt-0.5">{item.desc}</span>
-                            </button>
-                          ))}
+                              <div className={`mt-0.5 w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                                isSelected
+                                  ? 'border-[var(--mk-emerald)] bg-[var(--mk-emerald)]'
+                                  : 'border-[var(--mk-muted)]/40 bg-transparent'
+                              }`}>
+                                {isSelected && (
+                                  <div className="w-2 h-2 rounded-full bg-[var(--mk-accent-ink)]" />
+                                )}
+                              </div>
+
+                              <div className="flex-grow min-w-0">
+                                <span className={`block text-[14px] font-bold tracking-tight ${isSelected ? 'text-[#153E2C] dark:text-[#C6DE41]' : 'text-[var(--mk-ink)]'}`}>
+                                  {opt.label}
+                                </span>
+                                {opt.description && (
+                                  <span className="block text-[12px] text-[var(--mk-muted)] mt-0.5 leading-snug">
+                                    {opt.description}
+                                  </span>
+                                )}
+                              </div>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Overall Condition Preset on First Question */}
+                      {currentStep === 0 && (
+                        <div className="pt-4 border-t border-[var(--mk-border)]">
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--mk-muted)] mb-2">
+                            Overall Item Grade
+                          </label>
+                          <div className="grid grid-cols-3 gap-2.5">
+                            {[
+                              { grade: 'Like New', desc: 'Flawless' },
+                              { grade: 'Good', desc: 'Regular wear' },
+                              { grade: 'Used', desc: 'Heavy marks' },
+                            ].map((item) => (
+                              <motion.button
+                                type="button"
+                                whileTap={{ scale: 0.97 }}
+                                key={item.grade}
+                                onClick={() => setCondition(item.grade)}
+                                className={`p-2.5 rounded-[16px] border text-center transition-all ${
+                                  condition === item.grade
+                                    ? 'border-[var(--mk-emerald)] bg-[var(--mk-mint)]/80 text-[#153E2C] dark:text-[#C6DE41] font-bold shadow-sm'
+                                    : 'border-[var(--mk-border)] bg-[var(--mk-bg)] text-[var(--mk-muted)] hover:text-[var(--mk-ink)]'
+                                }`}
+                              >
+                                <span className="block text-[12px] font-bold">{item.grade}</span>
+                                <span className="block text-[10px] opacity-80 mt-0.5">{item.desc}</span>
+                              </motion.button>
+                            ))}
+                          </div>
                         </div>
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
+                      )}
+                    </>
+                  );
+                })()}
 
-              {/* Navigation Footer */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={handlePreviousStep}
-                  className="px-4 py-2.5 rounded-full border border-white/15 text-stone-300 hover:text-white font-medium text-[12px] transition-colors flex items-center gap-1.5"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-                  <span>{currentStep === 0 ? 'Back to Catalog' : 'Previous'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="px-6 py-2.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[12px] shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1.5"
-                >
-                  <span>Next Question</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* PHASE B: IMAGE UPLOAD STEP */}
-          {currentStep === imageStepIndex && (
-            <div className="bg-[#12160F] rounded-[28px] p-6 sm:p-8 border border-white/10 shadow-lg space-y-6">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6DE41]/10 text-[#C6DE41] text-[11px] font-bold uppercase tracking-wider mb-2 border border-[#C6DE41]/20">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Step {imageStepIndex + 1}: Photos</span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                  Upload Photos of Your Item
-                </h3>
-                <p className="text-[12px] text-stone-400 mt-1 tracking-tight">
-                  Upload 1–5 clear photos (front, back, screen, or accessories) so our Campus Hero can quickly approve your request.
-                </p>
-              </div>
-
-              {/* ImageUploader */}
-              <ImageUploader
-                images={imageUrls}
-                onChange={setImageUrls}
-                maxImages={5}
-                minImages={1}
-                label="Photos of Your Item (1 to 5 images)"
-                helperText="Upload 1 to 5 clear photos. Click the star on any photo to set it as the primary cover photo."
-              />
-
-              {/* Optional Notes */}
-              <div className="pt-2">
-                <label className="block text-[12px] font-semibold text-stone-200 mb-1.5 tracking-tight">
-                  Additional Details / Notes (Optional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="e.g. Bought for 2nd semester, includes manual, lightly used."
-                  className="w-full p-3.5 text-[13px] rounded-[20px] border border-white/15 bg-[#181D14] text-white placeholder:text-stone-500 focus:outline-none focus:border-[#C6DE41] resize-none"
-                />
-              </div>
-
-              {/* Navigation Footer */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={handlePreviousStep}
-                  className="px-4 py-2.5 rounded-full border border-white/15 text-stone-300 hover:text-white font-medium text-[12px] transition-colors flex items-center gap-1.5"
-                >
-                  <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-                  <span>Previous</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleNextStep}
-                  className="px-6 py-2.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[12px] shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1.5"
-                >
-                  <span>View Valuation</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* PHASE C: FINAL PAYOUT & SUBMIT */}
-          {currentStep === finalReviewStepIndex && (
-            <div className="space-y-6">
-              {/* Massive Approximate Payout Card */}
-              <div className="bg-[#12160F] text-white rounded-[28px] p-6 sm:p-8 text-center space-y-3 border border-[#C6DE41]/30 shadow-[0_0_40px_rgba(198,222,65,0.1)]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6DE41]/10 text-[#C6DE41] border border-[#C6DE41]/20 text-[11px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Estimated Cashout Payout</span>
-                </span>
-
-                <div className="py-2">
-                  <span className="text-4xl sm:text-5xl font-black text-[#C6DE41] tracking-tight">
-                    ₹{liveEstimatedPayout.toLocaleString('en-IN')}
-                  </span>
-                  <span className="block text-[12px] text-stone-400 font-normal mt-1">
-                    Instant cash or UPI transfer upon on-campus inspection
-                  </span>
-                </div>
-
-                <p className="text-[12px] text-stone-400 max-w-md mx-auto leading-relaxed tracking-tight">
-                  Calculated based on your verified responses. Zero hidden deductions.
-                </p>
-              </div>
-
-              {/* Condition Summary Checklist Card */}
-              <div className="bg-[#12160F] rounded-[28px] p-6 sm:p-8 border border-white/10 shadow-lg space-y-4">
-                <h4 className="text-[12px] font-bold uppercase tracking-wider text-white">
-                  Condition Summary
-                </h4>
-
-                <div className="divide-y divide-white/10">
-                  {activeQuestions.map((q) => {
-                    const ans = qualityAnswers[q.id];
-                    return (
-                      <div key={q.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between text-[12px] gap-1">
-                        <span className="text-stone-400 font-normal">{q.question}</span>
-                        <span className="font-semibold text-white flex items-center gap-1.5">
-                          <Check className="w-3.5 h-3.5 text-[#C6DE41]" />
-                          {ans?.label || 'Not specified'}
-                        </span>
-                      </div>
-                    );
-                  })}
-                  <div className="py-3 flex items-center justify-between text-[12px]">
-                    <span className="text-stone-400 font-normal">Overall Grade</span>
-                    <span className="font-semibold text-white">{condition}</span>
-                  </div>
-                  <div className="py-3 flex items-center justify-between text-[12px]">
-                    <span className="text-stone-400 font-normal">Photos Attached</span>
-                    <span className="font-semibold text-white">
-                      {imageUrls.length} photo{imageUrls.length !== 1 ? 's' : ''}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Handover Details */}
-                <div className="p-4 rounded-[20px] bg-[#181D14] border border-white/10 flex items-center gap-3 text-[12px]">
-                  <MapPin className="w-4 h-4 text-[#C6DE41] shrink-0" />
-                  <div className="text-white">
-                    <span className="font-semibold block">Campus Handover Guarantee</span>
-                    <span className="text-[11px] text-stone-400">
-                      Physical inspection and payment take place on {user?.college?.code} campus.
-                    </span>
-                  </div>
-                </div>
-
-                {/* Navigation & Submit CTA */}
-                <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                {/* Navigation Footer */}
+                <div className="pt-4 border-t border-[var(--mk-border)] flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={handlePreviousStep}
-                    className="px-4 py-3 rounded-full border border-white/15 text-stone-300 hover:text-white font-medium text-[12px] transition-colors flex items-center gap-1.5"
+                    className="mk-btn-secondary px-4 py-2.5 rounded-full font-semibold text-[12px] flex items-center gap-1.5"
                   >
                     <ChevronRight className="w-3.5 h-3.5 rotate-180" />
-                    <span>Back</span>
+                    <span>{currentStep === 0 ? 'Back to Catalog' : 'Previous'}</span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={handleSubmit}
-                    disabled={submitting}
-                    className="flex-grow py-3.5 px-6 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[13px] shadow-[0_0_20px_rgba(198,222,65,0.25)] transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                    onClick={handleNextStep}
+                    className="mk-btn-primary px-6 py-2.5 rounded-full font-bold text-[12px] shadow-sm flex items-center gap-1.5"
                   >
-                    <Banknote className="w-4 h-4 text-[#090B09]" />
-                    <span>
-                      {submitting ? 'Submitting Request...' : `Submit Sell Request (Get ₹${liveEstimatedPayout})`}
-                    </span>
+                    <span>Next Question</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+
+            {/* PHASE B: IMAGE UPLOAD STEP */}
+            {currentStep === imageStepIndex && (
+              <motion.div
+                key="step-images"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="mk-panel rounded-[28px] p-6 sm:p-8 space-y-6"
+              >
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] text-[11px] font-bold uppercase tracking-wider mb-2 border border-[var(--mk-border)]">
+                    <Upload className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
+                    <span>Step {imageStepIndex + 1}: Photos</span>
+                  </div>
+                  <h3 className="mk-display text-xl sm:text-2xl font-bold text-[var(--mk-ink)]">
+                    Upload Photos of Your Item
+                  </h3>
+                  <p className="text-[12px] text-[var(--mk-muted)] mt-1">
+                    Upload 1–5 clear photos (front, back, screen, or accessories) so our Campus Hero can quickly approve your request.
+                  </p>
+                </div>
+
+                {/* ImageUploader */}
+                <ImageUploader
+                  images={imageUrls}
+                  onChange={setImageUrls}
+                  maxImages={5}
+                  minImages={1}
+                  label="Photos of Your Item (1 to 5 images)"
+                  helperText="Upload 1 to 5 clear photos. Click the star on any photo to set it as the primary cover photo."
+                />
+
+                {/* Optional Notes */}
+                <div className="pt-2">
+                  <label className="block text-[12px] font-bold text-[var(--mk-ink)] mb-1.5 tracking-tight">
+                    Additional Details / Notes (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="e.g. Bought for 2nd semester, includes manual, lightly used."
+                    className="mk-input w-full p-3.5 text-[13px] rounded-[20px] resize-none"
+                  />
+                </div>
+
+                {/* Navigation Footer */}
+                <div className="pt-4 border-t border-[var(--mk-border)] flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handlePreviousStep}
+                    className="mk-btn-secondary px-4 py-2.5 rounded-full font-semibold text-[12px] flex items-center gap-1.5"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+                    <span>Previous</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    className="mk-btn-primary px-6 py-2.5 rounded-full font-bold text-[12px] shadow-sm flex items-center gap-1.5"
+                  >
+                    <span>View Valuation</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </motion.div>
+            )}
+
+            {/* PHASE C: FINAL PAYOUT & SUBMIT */}
+            {currentStep === finalReviewStepIndex && (
+              <motion.div
+                key="step-valuation"
+                initial={{ opacity: 0, scale: 0.97, y: 12 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-6"
+              >
+                {/* Prominent Valuation Card with Blueprint Grid */}
+                <div className="mk-panel cm-market-grid rounded-[28px] p-6 sm:p-8 text-center space-y-3 border-[var(--mk-emerald)]">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] border border-[var(--mk-border)] text-[11px] font-bold uppercase tracking-wider">
+                    <Sparkles className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
+                    <span>Estimated Cashout Payout</span>
+                  </span>
+
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
+                    className="py-2"
+                  >
+                    <span className="mk-price-tag mk-mono-price inline-block px-5 py-2 rounded-2xl text-4xl sm:text-5xl font-black">
+                      ₹{liveEstimatedPayout.toLocaleString('en-IN')}
+                    </span>
+                    <span className="block text-[12px] text-[var(--mk-muted)] font-medium mt-2.5">
+                      Instant cash or UPI transfer upon on-campus inspection
+                    </span>
+                  </motion.div>
+
+                  <p className="text-[12px] text-[var(--mk-muted)] max-w-md mx-auto leading-relaxed">
+                    Calculated based on your verified responses. Zero hidden deductions.
+                  </p>
+                </div>
+
+                {/* Condition Summary Checklist Card */}
+                <div className="mk-panel rounded-[28px] p-6 sm:p-8 space-y-4">
+                  <h4 className="text-[12px] font-bold uppercase tracking-wider text-[var(--mk-ink)]">
+                    Condition Summary
+                  </h4>
+
+                  <div className="divide-y divide-[var(--mk-border)]">
+                    {activeQuestions.map((q) => {
+                      const ans = qualityAnswers[q.id];
+                      return (
+                        <div key={q.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between text-[12px] gap-1">
+                          <span className="text-[var(--mk-muted)] font-normal">{q.question}</span>
+                          <span className="font-bold text-[var(--mk-ink)] flex items-center gap-1.5">
+                            <Check className="w-3.5 h-3.5 text-[var(--mk-emerald)]" />
+                            {ans?.label || 'Not specified'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                    <div className="py-3 flex items-center justify-between text-[12px]">
+                      <span className="text-[var(--mk-muted)] font-normal">Overall Grade</span>
+                      <span className="font-bold text-[var(--mk-ink)]">{condition}</span>
+                    </div>
+                    <div className="py-3 flex items-center justify-between text-[12px]">
+                      <span className="text-[var(--mk-muted)] font-normal">Photos Attached</span>
+                      <span className="font-bold text-[var(--mk-ink)]">
+                        {imageUrls.length} photo{imageUrls.length !== 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Handover Details */}
+                  <div className="p-4 rounded-[20px] bg-[var(--mk-mint)]/55 border border-[var(--mk-border)] flex items-center gap-3 text-[12px]">
+                    <MapPin className="w-4 h-4 text-[var(--mk-emerald)] shrink-0" />
+                    <div>
+                      <span className="font-bold text-[var(--mk-ink)] block">Campus Handover Guarantee</span>
+                      <span className="text-[11px] text-[var(--mk-muted)]">
+                        Physical inspection and payment take place on {user?.college?.code} campus.
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Navigation & Submit CTA */}
+                  <div className="pt-4 border-t border-[var(--mk-border)] flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={handlePreviousStep}
+                      className="mk-btn-secondary px-4 py-3 rounded-full font-semibold text-[12px] flex items-center gap-1.5"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5 rotate-180" />
+                      <span>Back</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleSubmit}
+                      disabled={submitting}
+                      className="mk-btn-primary flex-grow py-3.5 px-6 rounded-full font-bold text-[13px] shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+                    >
+                      <Banknote className="w-4 h-4" />
+                      <span>
+                        {submitting ? 'Submitting Request...' : `Submit Sell Request (Get ₹${liveEstimatedPayout})`}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
         </div>
       )}
@@ -1202,8 +1324,9 @@ const SellPageContent: React.FC = () => {
 };
 export const SellPage: React.FC = () => {
   return (
-    <div className="relative isolate min-h-screen">
-      <KineticFabricBackground />
+    <div className="cm-market cm-market-dots relative isolate min-h-screen transition-colors duration-200">
+      <div className="opacity-35 dark:opacity-45 pointer-events-none">
+      </div>
 
       <SellPageContent />
     </div>

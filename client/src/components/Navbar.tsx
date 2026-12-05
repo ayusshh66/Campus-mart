@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { BrandName } from './BrandName';
 
 import {
   ArrowRight,
@@ -27,6 +28,7 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
+import { DeliveryStudent } from './DeliveryStudent';
 import { api } from '../services/api';
 import type { College } from '../services/api';
 import { TEAMS_ENABLED } from '../config/features';
@@ -603,7 +605,7 @@ export const Navbar: React.FC = () => {
       <div className="hidden border-b border-[#C6DE41]/20 bg-[#090B09] px-4 py-2 text-center text-xs text-white light:border-[#DFE5D5] light:bg-[#EEF2E6] light:text-[#171B13] xl:block">
         <span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#C6DE41] shadow-[0_0_8px_#C6DE41]" />
 
-        <strong>CampusMart Recommerce:</strong>{' '}
+        <strong><BrandName /> Recommerce:</strong>{' '}
         Verified student-to-student handover with zero shipping fee
       </div>
 
@@ -625,8 +627,9 @@ export const Navbar: React.FC = () => {
               className="flex shrink-0 items-center gap-1"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <span className="text-[16px] font-extrabold tracking-tight min-[390px]:text-[18px]">
-                CampusMart
+              <span className="relative text-[16px] font-extrabold tracking-tight min-[390px]:text-[18px]">
+                <DeliveryStudent />
+                <BrandName />
               </span>
 
               <span className="h-2 w-2 rounded-full bg-[#C6DE41] shadow-[0_0_8px_#C6DE41]" />
@@ -843,8 +846,9 @@ export const Navbar: React.FC = () => {
               to="/"
               className="flex shrink-0 items-center gap-1.5"
             >
-              <span className="text-[19px] font-extrabold tracking-tight">
-                CampusMart
+              <span className="relative text-[19px] font-extrabold tracking-tight">
+                <DeliveryStudent />
+                <BrandName />
               </span>
 
               <span className="h-2 w-2 rounded-full bg-[#C6DE41] shadow-[0_0_8px_#C6DE41]" />

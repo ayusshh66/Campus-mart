@@ -166,20 +166,20 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   return (
     <div className="space-y-4">
       {/* Header and counter */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <label className="text-[13px] font-semibold text-shop-ink block tracking-tight">
+          <label className="text-[13px] font-bold text-[var(--mk-ink)] block tracking-tight">
             {label}
           </label>
-          <span className="text-[12px] text-shop-muted block mt-0.5 tracking-tight">
+          <span className="text-[12px] text-[var(--mk-muted)] block mt-0.5 tracking-tight">
             {helperText}
           </span>
         </div>
         <span
-          className={`text-[11px] font-semibold px-3 py-1 rounded-full ${
+          className={`text-[11px] font-bold px-3 py-1 rounded-full shrink-0 border ${
             images.length >= minImages
-              ? 'bg-emerald-50 text-emerald-700'
-              : 'bg-amber-50 text-amber-800'
+              ? 'bg-[var(--mk-mint)] text-[#153E2C] dark:text-[#C6DE41] border-[var(--mk-border)]'
+              : 'bg-[#F2D77E] text-[#171A12] border-[#171A12]/20'
           }`}
         >
           {images.length} / {maxImages} Photos
@@ -210,10 +210,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           onClick={() => !uploading && fileInputRef.current?.click()}
-          className={`relative border-2 border-dashed rounded-[28px] p-6 sm:p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 ${
+          className={`relative border-2 border-dashed rounded-[24px] p-6 sm:p-8 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-3 ${
             isDragging
-              ? 'border-[#C6DE41] bg-[#C6DE41]/10 scale-[1.01]'
-              : 'border-white/10 hover:border-[#C6DE41]/50 bg-[#12160F] hover:bg-[#181D14]'
+              ? 'border-[var(--mk-emerald)] bg-[var(--mk-mint)]/60 scale-[1.01]'
+              : 'border-[var(--mk-border)] hover:border-[var(--mk-emerald)] bg-[var(--mk-bg)] hover:bg-[var(--mk-mint)]/35'
           } ${uploading ? 'pointer-events-none opacity-70' : ''}`}
         >
           <SmoothInput
@@ -227,20 +227,20 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
 
           {uploading ? (
             <div className="py-2 flex flex-col items-center gap-2">
-              <Loader2 className="w-7 h-7 text-[#C6DE41] animate-spin" />
-              <span className="text-[13px] font-semibold text-white">{uploadProgress}</span>
-              <span className="text-[11px] text-slate-400">Validating and optimizing photo...</span>
+              <Loader2 className="w-7 h-7 text-[var(--mk-emerald)] animate-spin" />
+              <span className="text-[13px] font-semibold text-[var(--mk-ink)]">{uploadProgress}</span>
+              <span className="text-[11px] text-[var(--mk-muted)]">Validating and optimizing photo...</span>
             </div>
           ) : (
             <>
-              <div className="w-12 h-12 rounded-full bg-[#181D14] text-[#C6DE41] border border-[#C6DE41]/20 flex items-center justify-center shadow-[0_0_15px_rgba(198,222,65,0.15)]">
+              <div className="w-12 h-12 rounded-full bg-[var(--mk-mint)] text-[var(--mk-emerald)] border border-[var(--mk-border)] flex items-center justify-center shadow-sm">
                 <Upload className="w-5 h-5" />
               </div>
               <div>
-                <span className="text-[13px] font-bold text-white block tracking-tight">
+                <span className="text-[13px] font-bold text-[var(--mk-ink)] block tracking-tight">
                   Click to choose photos or drag & drop here
                 </span>
-                <span className="text-[11px] text-slate-400 mt-1 block">
+                <span className="text-[11px] text-[var(--mk-muted)] mt-1 block">
                   Supports JPEG, PNG, WebP (up to 5MB • 1 to 5 images)
                 </span>
               </div>
@@ -249,13 +249,13 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         </div>
       )}
 
-      {/* Uploaded Images Preview Grid */}
+      {/* Uploaded Images Preview Grid (Polaroid-inspired framing) */}
       {images.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 uppercase tracking-wider px-1">
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between text-[11px] font-medium text-[var(--mk-muted)] uppercase tracking-wider px-1">
             <span>Uploaded Gallery (Click star to set primary photo)</span>
             {images.length >= minImages && (
-              <span className="text-[#C6DE41] flex items-center gap-1 font-semibold">
+              <span className="text-[var(--mk-emerald)] flex items-center gap-1 font-bold">
                 <Check className="w-3.5 h-3.5" /> Valid photo count
               </span>
             )}
@@ -268,24 +268,26 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
               return (
                 <div
                   key={`${imgUrl}-${index}`}
-                  className={`group relative rounded-[20px] overflow-hidden border-2 bg-[#12160F] transition-all aspect-square flex flex-col justify-between ${
+                  className={`group relative rounded-[18px] p-1.5 pb-7 bg-[#FCFBF7] dark:bg-[#202420] border-2 transition-all aspect-square flex flex-col justify-between shadow-sm ${
                     isPrimary
-                      ? 'border-[#C6DE41] shadow-[0_0_15px_rgba(198,222,65,0.25)] ring-2 ring-[#C6DE41]/20'
-                      : 'border-white/10 hover:border-[#C6DE41]/40'
+                      ? 'border-[var(--mk-emerald)] ring-2 ring-[var(--mk-emerald)]/20'
+                      : 'border-[var(--mk-border)] hover:border-[var(--mk-emerald)]/60'
                   }`}
                 >
                   {/* Image */}
-                  <img
-                    src={resolveProductImageUrl(imgUrl)}
-                    alt={`Item ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    onError={handleImageError}
-                  />
+                  <div className="w-full h-full rounded-[12px] overflow-hidden mk-photo-frame">
+                    <img
+                      src={resolveProductImageUrl(imgUrl)}
+                      alt={`Item ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      onError={handleImageError}
+                    />
+                  </div>
 
                   {/* Primary Badge or Set Primary Trigger */}
-                  <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
+                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
                     {isPrimary ? (
-                      <span className="px-2 py-0.5 rounded-full bg-[#C6DE41] text-[#090B09] text-[10px] font-black shadow-sm flex items-center gap-1 pointer-events-auto">
+                      <span className="px-2 py-0.5 rounded-full bg-[#F2D77E] text-[#171A12] border border-[#171A12]/20 text-[10px] font-black shadow-sm flex items-center gap-1 pointer-events-auto">
                         <Star className="w-3 h-3 fill-current" />
                         <span>Cover</span>
                       </span>
@@ -296,33 +298,33 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
                           e.stopPropagation();
                           handleSetPrimary(index);
                         }}
-                        className="px-2 py-0.5 rounded-full bg-[#090B09]/80 border border-white/10 hover:border-[#C6DE41]/40 backdrop-blur-sm text-slate-200 hover:text-[#C6DE41] text-[10px] font-medium flex items-center gap-1 pointer-events-auto transition-all"
+                        className="px-2 py-0.5 rounded-full bg-[#FCFBF7]/90 dark:bg-[#15251D]/90 border border-[var(--mk-border)] hover:border-[var(--mk-emerald)] backdrop-blur-sm text-[var(--mk-ink)] text-[10px] font-semibold flex items-center gap-1 pointer-events-auto transition-all"
                         title="Set this as the primary cover photo for your listing"
                       >
-                        <Star className="w-3 h-3 text-[#C6DE41]" />
+                        <Star className="w-3 h-3 text-[var(--mk-emerald)]" />
                         <span>Set Cover</span>
                       </button>
                     )}
                   </div>
 
                   {/* Remove Button */}
-                  <div className="absolute bottom-2 right-2">
+                  <div className="absolute bottom-1.5 right-2">
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleRemoveImage(index);
                       }}
-                      className="w-7 h-7 rounded-full bg-black/60 hover:bg-rose-600 text-white flex items-center justify-center backdrop-blur-sm shadow-shop-pill transition-all"
+                      className="w-6 h-6 rounded-full bg-[#171A12]/75 hover:bg-rose-600 text-white flex items-center justify-center backdrop-blur-sm transition-all"
                       title="Remove image"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
-                  {/* Number Badge */}
-                  <div className="absolute bottom-2 left-2">
-                    <span className="px-1.5 py-0.5 rounded-full bg-black/50 text-[9px] font-medium text-white backdrop-blur-sm">
+                  {/* Polaroid bottom caption number */}
+                  <div className="absolute bottom-2 left-2.5">
+                    <span className="mk-mono-price text-[10px] font-bold text-[var(--mk-muted)]">
                       #{index + 1}
                     </span>
                   </div>

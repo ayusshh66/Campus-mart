@@ -22,6 +22,7 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandName } from './BrandName';
 import { api } from '../services/api';
 import type { College } from '../services/api';
 import { TEAMS_ENABLED } from '../config/features';
@@ -170,7 +171,7 @@ export const MobileHeader: React.FC = () => {
             className="flex shrink-0 items-center gap-1"
           >
             <span className="text-[17px] font-extrabold tracking-tight max-[360px]:text-[15px]">
-              CampusMart
+              <BrandName />
             </span>
             <span className="h-2 w-2 shrink-0 rounded-full bg-[#C6DE41] shadow-[0_0_8px_#C6DE41]" />
           </Link>

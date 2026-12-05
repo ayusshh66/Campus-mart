@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { lazy, Suspense } from 'react';
 import { Toaster } from 'sonner';
 
 import {
@@ -15,62 +16,184 @@ import { ThemeProvider } from './context/ThemeContext';
 import { TEAMS_ENABLED } from './config/features';
 import { SmoothScroll } from './components/SmoothScroll';
 
+import AnimatedLoadingSkeleton from './components/ui/AnimatedLoadingSkeleton';
+
 import './styles/admin-notifications.css';
 
-// Shared components
+// ============================================
+// SHARED COMPONENTS
+// ============================================
+
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 
-// Marketplace pages
-import { GuestHome } from './pages/GuestHome';
-import { BuyPage } from './pages/BuyPage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { SellPage } from './pages/SellPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { SettingsPage } from './pages/SettingsPage';
+// ============================================
+// LAZY LOADED MARKETPLACE PAGES
+// ============================================
 
-// Authentication pages
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
+const GuestHome = lazy(() =>
+  import('./pages/GuestHome').then((module) => ({
+    default: module.GuestHome,
+  }))
+);
 
-// Campus Hero pages
-import { CampusHeroesPage } from './pages/CampusHeroesPage';
-import { CampusHeroDashboardPage } from './pages/CampusHeroDashboardPage';
+const BuyPage = lazy(() =>
+  import('./pages/BuyPage').then((module) => ({
+    default: module.BuyPage,
+  }))
+);
 
-// Campus Hero Manager pages
-import { HeroManagerLoginPage } from './pages/HeroManagerLoginPage';
-import { HeroManagerDashboardPage } from './pages/HeroManagerDashboardPage';
+const SellPage = lazy(() =>
+  import('./pages/SellPage').then((module) => ({
+    default: module.SellPage,
+  }))
+);
 
-// Admin page
-import { AdminDashboard } from './pages/admin/AdminDashboard';
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((module) => ({
+    default: module.ProductDetailPage,
+  }))
+);
 
-// Hackathon pages — preserved for future release
-import { FindTeammatesPage } from './pages/FindTeammatesPage';
-import { CreateTeamPage } from './pages/CreateTeamPage';
-import { TeamDetailPage } from './pages/TeamDetailPage';
-import { MyTeamsPage } from './pages/MyTeamsPage';
-import { SoloPostsPage } from './pages/SoloPostsPage';
-import { CreateSoloPostPage } from './pages/CreateSoloPostPage';
+// Experimental homepage — development only
+
+const ExperimentalHome = import.meta.env.DEV
+  ? lazy(() => import('./pages/ExperimentalHomePage'))
+  : null;
 
 // ============================================
-// SHARED LOADING SCREEN
+// USER ACCOUNT PAGES
+// ============================================
+
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((module) => ({
+    default: module.ProfilePage,
+  }))
+);
+
+const SettingsPage = lazy(() =>
+  import('./pages/SettingsPage').then((module) => ({
+    default: module.SettingsPage,
+  }))
+);
+
+// ============================================
+// AUTHENTICATION PAGES
+// ============================================
+
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((module) => ({
+    default: module.LoginPage,
+  }))
+);
+
+const SignupPage = lazy(() =>
+  import('./pages/SignupPage').then((module) => ({
+    default: module.SignupPage,
+  }))
+);
+
+// ============================================
+// CAMPUS HERO PAGES
+// ============================================
+
+const CampusHeroesPage = lazy(() =>
+  import('./pages/CampusHeroesPage').then((module) => ({
+    default: module.CampusHeroesPage,
+  }))
+);
+
+const CampusHeroDashboardPage = lazy(() =>
+  import('./pages/CampusHeroDashboardPage').then((module) => ({
+    default: module.CampusHeroDashboardPage,
+  }))
+);
+
+// ============================================
+// CAMPUS HERO MANAGER PAGES
+// ============================================
+
+const HeroManagerLoginPage = lazy(() =>
+  import('./pages/HeroManagerLoginPage').then((module) => ({
+    default: module.HeroManagerLoginPage,
+  }))
+);
+
+const HeroManagerDashboardPage = lazy(() =>
+  import('./pages/HeroManagerDashboardPage').then((module) => ({
+    default: module.HeroManagerDashboardPage,
+  }))
+);
+
+// ============================================
+// ADMIN DASHBOARD
+// ============================================
+
+const AdminDashboard = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((module) => ({
+    default: module.AdminDashboard,
+  }))
+);
+
+// ============================================
+// HACKATHON PAGES
+// Preserved for future release
+// ============================================
+
+const FindTeammatesPage = lazy(() =>
+  import('./pages/FindTeammatesPage').then((module) => ({
+    default: module.FindTeammatesPage,
+  }))
+);
+
+const CreateTeamPage = lazy(() =>
+  import('./pages/CreateTeamPage').then((module) => ({
+    default: module.CreateTeamPage,
+  }))
+);
+
+const TeamDetailPage = lazy(() =>
+  import('./pages/TeamDetailPage').then((module) => ({
+    default: module.TeamDetailPage,
+  }))
+);
+
+const MyTeamsPage = lazy(() =>
+  import('./pages/MyTeamsPage').then((module) => ({
+    default: module.MyTeamsPage,
+  }))
+);
+
+const SoloPostsPage = lazy(() =>
+  import('./pages/SoloPostsPage').then((module) => ({
+    default: module.SoloPostsPage,
+  }))
+);
+
+const CreateSoloPostPage = lazy(() =>
+  import('./pages/CreateSoloPostPage').then((module) => ({
+    default: module.CreateSoloPostPage,
+  }))
+);
+
+// ============================================
+// SHARED ANIMATED LOADING SCREEN
 // ============================================
 
 const LoadingScreen: React.FC<{
   message?: string;
+  fullScreen?: boolean;
 }> = ({
-  message = 'Loading CampusMart...',
+  message = 'Finding your next college essential...',
+  fullScreen = true,
 }) => {
-  return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#C6DE41] border-t-transparent" />
-
-      <p className="text-xs font-medium text-zinc-400">
-        {message}
-      </p>
-    </div>
-  );
-};
+    return (
+      <AnimatedLoadingSkeleton
+        message={message}
+        fullScreen={fullScreen}
+      />
+    );
+  };
 
 // ============================================
 // CAMPUS HERO MANAGER ROUTE PROTECTION
@@ -98,10 +221,7 @@ const HeroManagerRoute: React.FC<{
 
   // The Manager Dashboard verifies active college
   // assignments through the backend before
-  // displaying any private operational data.
-  //
-  // This also preserves access for previously
-  // authorized managers and global admins.
+  // displaying private operational data.
 
   return <>{children}</>;
 };
@@ -126,6 +246,7 @@ const AdminRoute: React.FC<{
   }
 
   // Dedicated managers cannot access Admin Panel.
+
   if (user.role === 'HERO_MANAGER') {
     return (
       <Navigate
@@ -136,6 +257,7 @@ const AdminRoute: React.FC<{
   }
 
   // Only global admins can access Admin Panel.
+
   if (user.role !== 'ADMIN') {
     return <Navigate to="/" replace />;
   }
@@ -162,6 +284,7 @@ const ProtectedRoute: React.FC<{
 
   // Dedicated managers cannot access normal
   // marketplace user pages.
+
   if (user.role === 'HERO_MANAGER') {
     return (
       <Navigate
@@ -204,6 +327,7 @@ const HeroRoute: React.FC<{
 
   // Only Campus Heroes and global admins
   // can access the individual Hero Dashboard.
+
   if (
     user.role !== 'CAMPUS_HERO' &&
     user.role !== 'ADMIN'
@@ -234,32 +358,35 @@ const AppRoutes: React.FC = () => {
       .toLowerCase() || '/';
 
   // Dedicated Manager pages.
+
   const isHeroManagerPage =
     pathname === '/hero-manager' ||
     pathname === '/hero-manager/login';
 
   // Temporarily disable all hackathon pages.
+
   const isHackathonRoute =
     /^\/(?:find-teammates|teams|my-teams|find-students|students)(?:\/|$)/i.test(
       pathname
     );
 
   // ==========================================
-  // RESTRICT DEDICATED MANAGER ACCOUNTS
+  // INITIAL AUTHENTICATION LOADING
   // ==========================================
 
-  // Wait for session restoration before
-  // determining account permissions.
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#090B09]">
-        <LoadingScreen />
-      </div>
+      <LoadingScreen
+        message="Getting KampusMart ready for you..."
+        fullScreen={true}
+      />
     );
   }
 
-  // Managers must remain inside their
-  // dedicated Manager Operations Panel.
+  // ==========================================
+  // RESTRICT DEDICATED MANAGER ACCOUNTS
+  // ==========================================
+
   if (
     user?.role === 'HERO_MANAGER' &&
     !isHeroManagerPage
@@ -272,8 +399,8 @@ const AppRoutes: React.FC = () => {
     );
   }
 
-  // Block direct access to paused
-  // hackathon-related routes.
+  // Block direct access to paused hackathon routes.
+
   if (!TEAMS_ENABLED && isHackathonRoute) {
     return <Navigate to="/buy" replace />;
   }
@@ -311,240 +438,262 @@ const AppRoutes: React.FC = () => {
       ====================================== */}
 
       <main
-        className={`flex-grow min-w-0 ${
-          isHeroManagerPage
+        className={`flex-grow min-w-0 ${isHeroManagerPage
             ? 'pb-0'
             : 'pb-20 md:pb-0'
-        }`}
+          }`}
       >
-        <Routes>
+        {/* Animated loader while page code downloads */}
 
-          {/* ==================================
-              HOMEPAGE
-          ================================== */}
-
-          <Route
-            path="/"
-            element={<GuestHome />}
-          />
-
-          {/* ==================================
-              MARKETPLACE
-          ================================== */}
-
-          <Route
-            path="/buy"
-            element={<BuyPage />}
-          />
-
-          <Route
-            path="/buy/:productId"
-            element={<ProductDetailPage />}
-          />
-
-          <Route
-            path="/sell"
-            element={
-              <ProtectedRoute>
-                <SellPage />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* ==================================
-              USER ACCOUNT
-          ================================== */}
-
-          <Route
-            path="/profile"
-            element={
-              <ProtectedRoute>
-                <ProfilePage />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/settings"
-            element={
-              <ProtectedRoute>
-                <SettingsPage />
-              </ProtectedRoute>
-            }
-          />
-
-          {/* ==================================
-              NORMAL AUTHENTICATION
-          ================================== */}
-
-          <Route
-            path="/login"
-            element={<LoginPage />}
-          />
-
-          <Route
-            path="/signup"
-            element={<SignupPage />}
-          />
-
-          {/* ==================================
-              CAMPUS HERO PUBLIC PAGE
-          ================================== */}
-
-          <Route
-            path="/campus-heroes"
-            element={<CampusHeroesPage />}
-          />
-
-          {/* ==================================
-              CAMPUS HERO DASHBOARD
-          ================================== */}
-
-          <Route
-            path="/hero-dashboard"
-            element={
-              <HeroRoute>
-                <CampusHeroDashboardPage />
-              </HeroRoute>
-            }
-          />
-
-          {/* Preserve previous Hero Dashboard URLs */}
-
-          <Route
-            path="/hero/dashboard"
-            element={
-              <Navigate
-                to="/hero-dashboard"
-                replace
+        <Suspense
+          fallback={
+            <div className="flex min-h-[75vh] items-center justify-center">
+              <LoadingScreen
+                message="Opening your KampusMart experience..."
+                fullScreen={false}
               />
-            }
-          />
+            </div>
+          }
+        >
+          <Routes>
+            {/* ==================================
+                EXPERIMENTAL HOMEPAGE
+                Development only
+            ================================== */}
 
-          <Route
-            path="/campus-hero-dashboard"
-            element={
-              <Navigate
-                to="/hero-dashboard"
-                replace
-              />
-            }
-          />
-
-          {/* ==================================
-              CAMPUS HERO MANAGER LOGIN
-          ================================== */}
-
-          <Route
-            path="/hero-manager/login"
-            element={<HeroManagerLoginPage />}
-          />
-
-          {/* ==================================
-              CAMPUS HERO MANAGER DASHBOARD
-          ================================== */}
-
-          <Route
-            path="/hero-manager"
-            element={
-              <HeroManagerRoute>
-                <HeroManagerDashboardPage />
-              </HeroManagerRoute>
-            }
-          />
-
-          {/* ==================================
-              GLOBAL ADMIN PANEL
-          ================================== */}
-
-          <Route
-            path="/admin"
-            element={
-              <AdminRoute>
-                <AdminDashboard />
-              </AdminRoute>
-            }
-          />
-
-          <Route
-            path="/admin/*"
-            element={
-              <AdminRoute>
-                <AdminDashboard />
-              </AdminRoute>
-            }
-          />
-
-          {/* ==================================
-              HACKATHON FEATURES
-              Preserved for future release
-          ================================== */}
-
-          {TEAMS_ENABLED && (
-            <>
+            {ExperimentalHome && (
               <Route
-                path="/find-teammates"
-                element={<FindTeammatesPage />}
+                path="/experimental-home"
+                element={<ExperimentalHome />}
               />
+            )}
 
-              <Route
-                path="/teams/create"
-                element={
-                  <ProtectedRoute>
-                    <CreateTeamPage />
-                  </ProtectedRoute>
-                }
-              />
+            {/* ==================================
+                HOMEPAGE
+            ================================== */}
 
-              <Route
-                path="/teams/:id"
-                element={<TeamDetailPage />}
-              />
+            <Route
+              path="/"
+              element={<GuestHome />}
+            />
 
-              <Route
-                path="/my-teams"
-                element={
-                  <ProtectedRoute>
-                    <MyTeamsPage />
-                  </ProtectedRoute>
-                }
-              />
+            {/* ==================================
+                MARKETPLACE
+            ================================== */}
 
-              <Route
-                path="/find-students"
-                element={<SoloPostsPage />}
-              />
+            <Route
+              path="/buy"
+              element={<BuyPage />}
+            />
 
-              <Route
-                path="/students/create"
-                element={
-                  <ProtectedRoute>
-                    <CreateSoloPostPage />
-                  </ProtectedRoute>
-                }
-              />
-            </>
-          )}
+            <Route
+              path="/buy/:productId"
+              element={<ProductDetailPage />}
+            />
 
-          {/* ==================================
-              INVALID ROUTE FALLBACK
-          ================================== */}
+            <Route
+              path="/sell"
+              element={
+                <ProtectedRoute>
+                  <SellPage />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="*"
-            element={
-              <Navigate
-                to={
-                  user?.role === 'HERO_MANAGER'
-                    ? '/hero-manager'
-                    : '/'
-                }
-                replace
-              />
-            }
-          />
+            {/* ==================================
+                USER ACCOUNT
+            ================================== */}
 
-        </Routes>
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/settings"
+              element={
+                <ProtectedRoute>
+                  <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* ==================================
+                NORMAL AUTHENTICATION
+            ================================== */}
+
+            <Route
+              path="/login"
+              element={<LoginPage />}
+            />
+
+            <Route
+              path="/signup"
+              element={<SignupPage />}
+            />
+
+            {/* ==================================
+                CAMPUS HERO PUBLIC PAGE
+            ================================== */}
+
+            <Route
+              path="/campus-heroes"
+              element={<CampusHeroesPage />}
+            />
+
+            {/* ==================================
+                CAMPUS HERO DASHBOARD
+            ================================== */}
+
+            <Route
+              path="/hero-dashboard"
+              element={
+                <HeroRoute>
+                  <CampusHeroDashboardPage />
+                </HeroRoute>
+              }
+            />
+
+            {/* Preserve previous Hero Dashboard URLs */}
+
+            <Route
+              path="/hero/dashboard"
+              element={
+                <Navigate
+                  to="/hero-dashboard"
+                  replace
+                />
+              }
+            />
+
+            <Route
+              path="/campus-hero-dashboard"
+              element={
+                <Navigate
+                  to="/hero-dashboard"
+                  replace
+                />
+              }
+            />
+
+            {/* ==================================
+                CAMPUS HERO MANAGER LOGIN
+            ================================== */}
+
+            <Route
+              path="/hero-manager/login"
+              element={<HeroManagerLoginPage />}
+            />
+
+            {/* ==================================
+                CAMPUS HERO MANAGER DASHBOARD
+            ================================== */}
+
+            <Route
+              path="/hero-manager"
+              element={
+                <HeroManagerRoute>
+                  <HeroManagerDashboardPage />
+                </HeroManagerRoute>
+              }
+            />
+
+            {/* ==================================
+                GLOBAL ADMIN PANEL
+            ================================== */}
+
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
+
+            <Route
+              path="/admin/*"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
+
+            {/* ==================================
+                HACKATHON FEATURES
+                Preserved for future release
+            ================================== */}
+
+            {TEAMS_ENABLED && (
+              <>
+                <Route
+                  path="/find-teammates"
+                  element={<FindTeammatesPage />}
+                />
+
+                <Route
+                  path="/teams/create"
+                  element={
+                    <ProtectedRoute>
+                      <CreateTeamPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/teams/:id"
+                  element={<TeamDetailPage />}
+                />
+
+                <Route
+                  path="/my-teams"
+                  element={
+                    <ProtectedRoute>
+                      <MyTeamsPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/find-students"
+                  element={<SoloPostsPage />}
+                />
+
+                <Route
+                  path="/students/create"
+                  element={
+                    <ProtectedRoute>
+                      <CreateSoloPostPage />
+                    </ProtectedRoute>
+                  }
+                />
+              </>
+            )}
+
+            {/* ==================================
+                INVALID ROUTE FALLBACK
+            ================================== */}
+
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to={
+                    user?.role === 'HERO_MANAGER'
+                      ? '/hero-manager'
+                      : '/'
+                  }
+                  replace
+                />
+              }
+            />
+          </Routes>
+        </Suspense>
       </main>
 
       {/* ======================================
