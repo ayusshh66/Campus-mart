@@ -17,14 +17,477 @@
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CampusMart — College-Exclusive Recommerce Platform</title>
+    <title>KampusMart — College-Exclusive Recommerce Platform</title>
     <meta name="description" content="Buy and sell pre-loved campus essentials exclusively within your college. Trusted, student-focused, and admin-verified." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   </head>
   <body class="bg-[#090B09] text-[#F5F7F0] antialiased selection:bg-[#C6DE41] selection:text-[#090B09]">
-    <div id="root"></div>
+   
+<div id="root">
+  <div
+    class="cm-loading cm-loading--screen cm-loading--boot"
+    role="status"
+    aria-busy="true"
+  >
+    <div class="cm-loading-content">
+
+      <div class="cm-loading-brand">
+        Kampu<span style="color:var(--km-s, #C6DE41)">s</span>Mart<span></span>
+      </div>
+
+      <p class="cm-loading-message">
+        Finding your next college essential...
+      </p>
+
+      <div class="cm-loading-grid" aria-hidden="true">
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-card">
+          <div class="cm-loading-image"></div>
+          <div class="cm-loading-line long"></div>
+          <div class="cm-loading-line short"></div>
+        </div>
+
+        <div class="cm-loading-scanner">
+          <svg
+            viewBox="0 0 24 24"
+            width="30"
+            height="30"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          >
+            <circle cx="10" cy="10" r="6.5"></circle>
+            <path d="m15 15 6 6"></path>
+          </svg>
+        </div>
+
+      </div>
+
+      <div class="cm-loading-status">
+        <span></span>
+        Loading KampusMart
+      </div>
+
+    </div>
+  </div>
+</div>
+
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+
+<style>
+  /* KampusMart loading theme */
+
+  .cm-loading {
+    --km-s: #e8ce80;
+    --loader-bg: #f7f5ee;
+    --loader-card: #fcfbf7;
+    --loader-placeholder: #d8ebcd;
+    --loader-border: #c4d5bc;
+    --loader-accent: #18803d;
+    --loader-text: #171a12;
+    --loader-muted: #627060;
+    --loader-glow: rgba(24, 128, 61, 0.2);
+
+    box-sizing: border-box;
+    width: 100%;
+    padding: 32px 20px;
+    background: var(--loader-bg);
+    color: var(--loader-text);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: system-ui, sans-serif;
+  }
+
+  /* Dark mode */
+
+  html.dark .cm-loading,
+  html[data-theme="dark"] .cm-loading,
+  .dark .cm-loading {
+    --km-s: #c6de41;
+    --loader-bg: #080b09;
+    --loader-card: #17271f;
+    --loader-placeholder: #2b4032;
+    --loader-border: #304235;
+    --loader-accent: #c6de41;
+    --loader-text: #f2efdc;
+    --loader-muted: #aeb8af;
+    --loader-glow: rgba(198, 222, 65, 0.25);
+  }
+
+  /* System theme before React initializes */
+
+  @media (prefers-color-scheme: dark) {
+    html:not(.light):not([data-theme="light"])
+    .cm-loading {
+      --loader-bg: #080b09;
+      --loader-card: #17271f;
+      --loader-placeholder: #2b4032;
+      --loader-border: #304235;
+      --loader-accent: #c6de41;
+      --loader-text: #f2efdc;
+      --loader-muted: #aeb8af;
+      --loader-glow: rgba(198, 222, 65, 0.25);
+    }
+  }
+
+  .cm-loading--screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .cm-loading--boot {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    overflow-y: auto;
+  }
+
+  .cm-loading-content {
+    width: 100%;
+    max-width: 880px;
+    margin: auto;
+  }
+
+  /* Brand */
+
+  .cm-loading-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 850;
+    letter-spacing: -1.8px;
+
+    animation: cmLoaderEntrance 0.5s ease both;
+  }
+
+  .cm-loading-brand span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+
+    background: var(--loader-accent);
+    box-shadow: 0 0 15px var(--loader-glow);
+  }
+
+  .cm-loading-message {
+    text-align: center;
+    color: var(--loader-muted);
+    font-size: 14px;
+    margin: 12px 0 36px;
+  }
+
+  /* Product skeleton grid */
+
+  .cm-loading-grid {
+    position: relative;
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .cm-loading-card {
+    min-width: 0;
+    padding: 14px;
+    border-radius: 18px;
+
+    background: var(--loader-card);
+    border: 1px solid var(--loader-border);
+
+    animation: cmLoaderEntrance 0.5s ease both;
+  }
+
+  .cm-loading-card:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .cm-loading-card:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .cm-loading-card:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+
+  .cm-loading-card:nth-child(5) {
+    animation-delay: 0.32s;
+  }
+
+  .cm-loading-card:nth-child(6) {
+    animation-delay: 0.40s;
+  }
+
+  .cm-loading-image,
+  .cm-loading-line,
+  .cm-loading-price,
+  .cm-loading-button {
+    background: var(--loader-placeholder);
+    animation: cmLoaderPulse 1.7s ease-in-out infinite;
+  }
+
+  .cm-loading-image {
+    height: clamp(85px, 16vw, 150px);
+    border-radius: 12px;
+    margin-bottom: 15px;
+  }
+
+  .cm-loading-line {
+    height: 12px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .cm-loading-line.long {
+    width: 85%;
+  }
+
+  .cm-loading-line.short {
+    width: 55%;
+  }
+
+  .cm-loading-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .cm-loading-price {
+    width: 28%;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  .cm-loading-button {
+    width: 48%;
+    height: 28px;
+    border-radius: 50px;
+  }
+
+  /* Animated magnifying glass */
+
+  .cm-loading-scanner {
+    position: absolute;
+    z-index: 10;
+
+    top: 25%;
+    left: 16.666%;
+
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    color: var(--loader-accent);
+    background: var(--loader-glow);
+    border: 1px solid var(--loader-accent);
+
+    backdrop-filter: blur(5px);
+
+    box-shadow:
+      0 0 20px var(--loader-glow),
+      0 0 40px var(--loader-glow);
+
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+
+    animation:
+      cmLoaderSearch 10s ease-in-out infinite,
+      cmLoaderGlow 1.5s ease-in-out infinite;
+  }
+
+  /* Loading status */
+
+  .cm-loading-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    font-size: 13px;
+    color: var(--loader-muted);
+    margin-top: 30px;
+  }
+
+  .cm-loading-status span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    background: var(--loader-accent);
+    animation: cmLoaderPulse 1s infinite;
+  }
+
+  /* Animations */
+
+  @keyframes cmLoaderEntrance {
+    from {
+      opacity: 0;
+      transform: translateY(15px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes cmLoaderPulse {
+    0%, 100% {
+      opacity: 0.55;
+    }
+
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes cmLoaderGlow {
+    0%, 100% {
+      box-shadow: 0 0 20px var(--loader-glow);
+    }
+
+    50% {
+      box-shadow: 0 0 45px var(--loader-glow);
+    }
+  }
+
+  @keyframes cmLoaderSearch {
+    0%, 100% {
+      left: 16.666%;
+      top: 25%;
+    }
+
+    20% {
+      left: 50%;
+      top: 25%;
+    }
+
+    40% {
+      left: 83.333%;
+      top: 75%;
+    }
+
+    60% {
+      left: 16.666%;
+      top: 75%;
+    }
+
+    80% {
+      left: 83.333%;
+      top: 25%;
+    }
+  }
+
+  /* Mobile responsive animation */
+
+  @media (max-width: 640px) {
+    .cm-loading {
+      padding: 24px 14px;
+    }
+
+    .cm-loading-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .cm-loading-card {
+      padding: 10px;
+      border-radius: 12px;
+    }
+
+    .cm-loading-scanner {
+      width: 48px;
+      height: 48px;
+
+      animation:
+        cmLoaderSearchMobile 10s ease-in-out infinite,
+        cmLoaderGlow 1.5s ease-in-out infinite;
+    }
+
+    .cm-loading-message {
+      margin-bottom: 24px;
+    }
+  }
+
+  @keyframes cmLoaderSearchMobile {
+    0%, 100% {
+      left: 25%;
+      top: 16.666%;
+    }
+
+    20% {
+      left: 75%;
+      top: 16.666%;
+    }
+
+    40% {
+      left: 25%;
+      top: 50%;
+    }
+
+    60% {
+      left: 75%;
+      top: 83.333%;
+    }
+
+    80% {
+      left: 25%;
+      top: 83.333%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cm-loading *,
+    .cm-loading {
+      animation: none !important;
+    }
+  }
+</style>
+

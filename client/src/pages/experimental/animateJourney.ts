@@ -24,6 +24,18 @@ function poseLeg(leg:Element, knee:Element, ankle:Element, phase:number, stride:
   return ankleY+7*Math.cos(sole)+Math.max(-6*Math.sin(sole),15*Math.sin(sole));
 }
 
+function poseCrouch(leg:Element, knee:Element, ankle:Element, bend:number) {
+  const hipAngle=-26*bend;
+  const kneeAngle=52*bend;
+  leg.setAttribute('transform',`rotate(${hipAngle} 33 59)`);
+  knee.setAttribute('transform',`rotate(${kneeAngle} 32 73)`);
+  ankle.setAttribute('transform',`rotate(${-hipAngle-kneeAngle} 33 87)`);
+  const radians=Math.PI/180;
+  const hip=hipAngle*radians, shin=(hipAngle+kneeAngle)*radians;
+  const ankleY=59-Math.sin(hip)+14*Math.cos(hip)+Math.sin(shin)+14*Math.cos(shin);
+  return ankleY+7;
+}
+
 export function animateListings(root: HTMLElement) {
   const media = gsap.matchMedia();
   media.add(motion, () => {
@@ -64,7 +76,82 @@ export function animateJourney(root: HTMLElement, skip: MutableRefObject<(() => 
     const ankles=all('.xp-traveller .xp-ankle');
     const pelvis=one('.xp-traveller .xp-pelvis'), pack=one('.xp-traveller .xp-pack'), arms=one('.xp-traveller .xp-arms');
     const parcel=one('.xp-traveller .xp-carried'), slot=one('.xp-sender-slot');
-    const receiver=one('.xp-exchange > svg');
+    const receiver=one('.xp-receiver-slot');
+    const recvLegs=all('.xp-receiver-slot .xp-leg');
+    const recvKnees=all('.xp-receiver-slot .xp-knee');
+    const recvAnkles=all('.xp-receiver-slot .xp-ankle');
+    const recvPelvis=one('.xp-receiver-slot .xp-pelvis');
+    const recvTorso=one('.xp-receiver-slot .xp-torso');
+    const recvPack=one('.xp-receiver-slot .xp-pack');
+    const recvArms=one('.xp-receiver-slot .xp-arms');
+    const recvBox=one('.xp-receiver-slot .xp-received-box');
+    const recvNeutral=one('.xp-receiver-slot .xp-mouth-neutral');
+    const recvSmile=one('.xp-receiver-slot .xp-mouth-smile');
+    const senderNeutral=one('.xp-traveller .xp-mouth-neutral');
+    const senderSmile=one('.xp-traveller .xp-mouth-smile');
+    const senderHead=one('.xp-traveller .xp-head');
+    const bubble=one('.xp-celebrate-bubble');
+    const sparkles=all('.xp-celebrate-sparkles .xp-sparkle');
+    const celebrateState={bend:0,jumpY:0};
+    let celebrated=false;
+    let celebrateTl:gsap.core.Timeline|null=null;
+    const applyReceiverPose=()=>{
+      const back=poseCrouch(recvLegs[0],recvKnees[0],recvAnkles[0],celebrateState.bend);
+      const front=poseCrouch(recvLegs[1],recvKnees[1],recvAnkles[1],celebrateState.bend);
+      const crouchDrop=94-Math.max(back,front);
+      recvPelvis.setAttribute('transform',`translate(0 ${crouchDrop+celebrateState.jumpY})`);
+    };
+    const resetCelebration=()=>{
+      celebrateTl?.kill();
+      celebrateTl=null;
+      celebrateState.bend=0;
+      celebrateState.jumpY=0;
+      applyReceiverPose();
+      gsap.set(parcel,{opacity:1});
+      gsap.set(recvBox,{opacity:0});
+      gsap.set([recvNeutral,senderNeutral],{opacity:1});
+      gsap.set([recvSmile,senderSmile],{opacity:0});
+      gsap.set([recvTorso,recvPack,recvArms,senderHead],{rotation:0});
+      gsap.set(bubble,{opacity:0,scale:.4,y:8});
+      gsap.set(sparkles,{opacity:0,scale:.3});
+    };
+    const playCelebration=()=>{
+      celebrateTl?.kill();
+      celebrateTl=gsap.timeline({onUpdate:applyReceiverPose});
+      celebrateTl
+        .set(parcel,{opacity:0},0)
+        .set(recvBox,{opacity:1},0)
+        .to(recvNeutral,{opacity:0,duration:.12},0)
+        .to(recvSmile,{opacity:1,duration:.18},.02)
+        // Anticipation crouch
+        .to(celebrateState,{bend:.9,duration:.18,ease:'power2.inOut'},.05)
+        .to(recvTorso,{rotation:5,svgOrigin:'30 56',duration:.18,ease:'power2.inOut'},.05)
+        .to(recvArms,{rotation:4,svgOrigin:'25 38',duration:.18,ease:'power2.inOut'},.05)
+        // Joyful jump with coordinated backpack & box follow-through
+        .to(celebrateState,{bend:-.15,duration:.12,ease:'power2.out'},.23)
+        .to(celebrateState,{jumpY:-16,duration:.24,ease:'power2.out'},.23)
+        .to(recvTorso,{rotation:-3,svgOrigin:'30 56',duration:.22,ease:'power2.out'},.23)
+        .to(recvPack,{rotation:-9,svgOrigin:'20 32',duration:.22,ease:'power2.out'},.23)
+        .to(recvArms,{rotation:-7,svgOrigin:'25 38',duration:.22,ease:'power2.out'},.23)
+        // Speech bubble & celebratory sparkles
+        .fromTo(bubble,{opacity:0,scale:.4,y:8,xPercent:-50},{opacity:1,scale:1,y:0,xPercent:-50,duration:.42,ease:'back.out(2.1)'},.25)
+        .fromTo(sparkles,{opacity:0,scale:.3,svgOrigin:'60 24'},{opacity:1,scale:1,duration:.36,stagger:.06,ease:'back.out(2.2)'},.26)
+        // Green Campus Hero responds with a warm smile and friendly nod
+        .to(senderNeutral,{opacity:0,duration:.14},.32)
+        .to(senderSmile,{opacity:1,duration:.2},.34)
+        .to(senderHead,{keyframes:[{rotation:8,duration:.18,ease:'power2.out'},{rotation:0,duration:.28,ease:'power2.inOut'}],svgOrigin:'34 22'},.34)
+        // Natural landing & recovery bounce
+        .to(celebrateState,{jumpY:0,duration:.22,ease:'power2.in'},.47)
+        .to(celebrateState,{bend:.75,duration:.11,ease:'power2.out'},.65)
+        .to(celebrateState,{bend:0,duration:.26,ease:'elastic.out(1,0.5)'},.76)
+        .to(recvTorso,{rotation:0,svgOrigin:'30 56',duration:.32,ease:'elastic.out(1,0.55)'},.66)
+        .to(recvPack,{rotation:0,svgOrigin:'20 32',duration:.34,ease:'elastic.out(1,0.5)'},.66)
+        .to(recvArms,{rotation:0,svgOrigin:'25 38',duration:.34,ease:'elastic.out(1,0.5)'},.66)
+        // Fade sparkles and speech bubble naturally after a brief hold
+        .to(sparkles,{opacity:0,scale:.5,duration:.35,stagger:.04,ease:'power2.in'},1.65)
+        .to(bubble,{opacity:0,y:-5,duration:.45,ease:'power2.in'},1.85);
+    };
+    resetCelebration();
     const journey={p:0};
     let length=0, approach=0, dockX=0, dockY=0, travelScale=1;
     const measure=()=>{
@@ -107,6 +194,8 @@ export function animateJourney(root: HTMLElement, skip: MutableRefObject<(() => 
       const pass=smooth(clamp01((closing-.76)/.24));
       parcel.setAttribute('transform',`translate(${39*pass} ${-3*Math.sin(pass*Math.PI)})`);
       gsap.set(receiver,{x:90*(1-smooth(arrival))});
+      if(closing>=.985&&!celebrated){celebrated=true;playCelebration();}
+      else if(closing<.93&&celebrated){celebrated=false;resetCelebration();}
     }
     measure();
     gsap.to(journey,{p:1,ease:'none',onUpdate:draw,scrollTrigger:{trigger:root,start:'top top',end:'bottom bottom',scrub:.55,onRefresh:measure}});
@@ -146,7 +235,8 @@ export function animateJourney(root: HTMLElement, skip: MutableRefObject<(() => 
     const observer=new ResizeObserver(queue);observer.observe(root);
     document.fonts.ready.then(queue);
     return ()=>{active=false;cancelAnimationFrame(refresh);observer.disconnect();skip.current=undefined;gsap.ticker.remove(tick);document.removeEventListener('visibilitychange',watch);root.removeEventListener('focusin',skipOnFocus);
-      for(const part of [...legs,...knees,...ankles,pelvis,arms,pack,parcel]) part.removeAttribute('transform');
+      celebrateTl?.kill();
+      for(const part of [...legs,...knees,...ankles,pelvis,arms,pack,parcel,...recvLegs,...recvKnees,...recvAnkles,recvPelvis]) part.removeAttribute('transform');
       traveller.style.removeProperty('transform'); receiver.style.removeProperty('transform');
     };
   },root);

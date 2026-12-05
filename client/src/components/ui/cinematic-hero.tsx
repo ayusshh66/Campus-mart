@@ -1,6 +1,7 @@
 // --- Component ---
 // src/components/ui/cinematic-hero.tsx
 import React, { useEffect, useRef } from "react";
+import { BrandName } from '../BrandName';
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -166,7 +167,9 @@ const INJECTED_STYLES = `
       stroke-linecap: round;
   }
 
-  /* CampusMart's existing dark/lime palette. */
+  import { BrandName } from '../BrandName';
+
+/* KampusMart's existing dark/lime palette. */
   .cm-cinematic-hero .text-3d-matte { color: #F5F7F0; text-shadow: 0 6px 30px rgba(198,222,65,0.14); }
   .cm-cinematic-hero .text-silver-matte {
     background: linear-gradient(180deg, #F5F7F0 0%, #C6DE41 100%);
@@ -197,9 +200,9 @@ export interface CinematicHeroProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 export function CinematicHero({ 
-  brandName = "CampusMart",
+  brandName = "KampusMart",
   tagline1 = "Become the Face of",
-  tagline2 = "CampusMart at Your College.",
+  tagline2 = "KampusMart at Your College.",
   cardHeading = "Lead Your Campus.",
   cardDescription = <>Represent your campus, help batchmates buy &amp; sell verified gear safely, earn exclusive rewards, and lead the circular student economy.</>,
   metricValue = 4,
@@ -418,7 +421,7 @@ export function CinematicHero({
                     <div className="relative w-full h-full pt-12 px-5 pb-8 flex flex-col">
                       <div className="phone-widget flex justify-between items-center mb-8">
                         <div className="flex flex-col">
-                          <span className="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1">CampusMart</span>
+                          <span className="text-[10px] text-neutral-400 uppercase tracking-widest font-bold mb-1"><BrandName /></span>
                           <span className="text-xl font-bold tracking-tight text-white drop-shadow-md">Hero Network</span>
                         </div>
                         <div className="w-9 h-9 rounded-full bg-white/5 text-neutral-200 flex items-center justify-center font-bold text-sm border border-white/10 shadow-lg shadow-black/50">CM</div>

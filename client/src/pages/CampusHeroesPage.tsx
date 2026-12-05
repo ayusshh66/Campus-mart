@@ -33,7 +33,7 @@ const benefits = [
     index: '002',
     tag: 'PERKS & SWAG',
     description:
-      'Get CampusMart hoodies, badges, stickers & milestone-based cash stipends.',
+      'Get KampusMart hoodies, badges, stickers & milestone-based cash stipends.',
     imageSrc: 'https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Wrapped%20gift/3D/wrapped_gift_3d.png',
     fallbackEmoji: '🎁',
   },
@@ -68,7 +68,7 @@ const testimonials = [
     name: 'Priya Singh',
     details: 'MAIT • 2nd Year IT',
     quote:
-      'CampusMart solved the biggest headache in our college: scammy WhatsApp group sales. Now as the MAIT lead, everything is verified, pricing is fair, and I even listed the experience on my resume for summer internship applications.',
+      'KampusMart solved the biggest headache in our college: scammy WhatsApp group sales. Now as the MAIT lead, everything is verified, pricing is fair, and I even listed the experience on my resume for summer internship applications.',
   },
 ];
 
@@ -83,11 +83,11 @@ const faqs = [
   },
   {
     q: 'What perks and benefits will I receive?',
-    a: 'You receive an official Certificate of Leadership & Letter of Recommendation for LinkedIn/CV, milestone-based stipends, exclusive CampusMart hoodies & stickers, and early priority access to incoming products.',
+    a: 'You receive an official Certificate of Leadership & Letter of Recommendation for LinkedIn/CV, milestone-based stipends, exclusive KampusMart hoodies & stickers, and early priority access to incoming products.',
   },
   {
     q: 'What is my core role on campus?',
-    a: 'You are the trusted ambassador for CampusMart at your college. You spread awareness, help students submit sell requests, verify items during handover, and ensure safe, scam-free campus exchanges.',
+    a: 'You are the trusted ambassador for KampusMart at your college. You spread awareness, help students submit sell requests, verify items during handover, and ensure safe, scam-free campus exchanges.',
   },
 ];
 
@@ -228,9 +228,9 @@ export const CampusHeroesPage: React.FC = () => {
       ===================================== */}
       <section className="relative w-full">
         <CinematicHero
-          brandName="CampusMart"
+          brandName="KampusMart"
           tagline1="Become the Face of"
-          tagline2="CampusMart at Your College."
+          tagline2="KampusMart at Your College."
           cardHeading="Lead Your Campus."
           cardDescription={
             <>

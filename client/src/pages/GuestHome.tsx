@@ -142,7 +142,7 @@ export const GuestHome: React.FC = () => {
       <div className="cm-grain" aria-hidden="true" />
 
       <div className="cm-landing-content relative z-10 mx-auto max-w-[1420px] px-5 sm:px-8 lg:px-12">
-        <section className="cm-top-grid" aria-label="CampusMart marketplace">
+        <section className="cm-top-grid" aria-label="KampusMart marketplace">
           <div className="cm-hero-copy">
               <h1>Your Campus.<br />Your <span>Next Find.</span></h1>
                 <p>Pre-loved essentials. Fair prices. A stronger campus.</p>

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 import { SmoothInput } from '../components/motion/SmoothInput';
+import { BrandName } from '../components/BrandName';
 import { useAuth } from '../context/AuthContext';
 
 export const LoginPage: React.FC = () => {
@@ -67,7 +68,7 @@ export const LoginPage: React.FC = () => {
 
           <div className="relative flex items-center gap-2 text-sm font-semibold text-[#C6DE41]">
             <Sparkles size={18} />
-            CAMPUSMART / STUDENT ACCESS
+            <BrandName uppercase /> / STUDENT ACCESS
           </div>
 
           <div className="relative">
@@ -108,7 +109,7 @@ export const LoginPage: React.FC = () => {
             </p>
 
             <h2 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-white">
-              Sign in to CampusMart
+              Sign in to <BrandName />
               <span className="text-[#C6DE41]">.</span>
             </h2>
 

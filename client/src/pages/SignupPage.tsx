@@ -1,4 +1,5 @@
 import { SmoothInput } from '../components/motion/SmoothInput';
+import { BrandName } from '../components/BrandName';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -141,7 +142,7 @@ export const SignupPage: React.FC = () => {
               {/* Required "I want to Buy / I want to Sell" Selection */}
               <div className="sm:col-span-2">
                 <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                  I am joining CampusMart to <span className="text-[#C6DE41]">*</span>
+                  I am joining <BrandName /> to <span className="text-[#C6DE41]">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
