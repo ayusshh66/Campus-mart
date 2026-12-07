@@ -31,11 +31,7 @@ import { Footer } from './components/Footer';
 // LAZY LOADED MARKETPLACE PAGES
 // ============================================
 
-const GuestHome = lazy(() =>
-  import('./pages/GuestHome').then((module) => ({
-    default: module.GuestHome,
-  }))
-);
+const ExperimentalHome = lazy(() => import('./pages/ExperimentalHomePage'));
 
 const BuyPage = lazy(() =>
   import('./pages/BuyPage').then((module) => ({
@@ -54,12 +50,6 @@ const ProductDetailPage = lazy(() =>
     default: module.ProductDetailPage,
   }))
 );
-
-// Experimental homepage — development only
-
-const ExperimentalHome = import.meta.env.DEV
-  ? lazy(() => import('./pages/ExperimentalHomePage'))
-  : null;
 
 // ============================================
 // USER ACCOUNT PAGES
@@ -457,24 +447,17 @@ const AppRoutes: React.FC = () => {
         >
           <Routes>
             {/* ==================================
-                EXPERIMENTAL HOMEPAGE
-                Development only
-            ================================== */}
-
-            {ExperimentalHome && (
-              <Route
-                path="/experimental-home"
-                element={<ExperimentalHome />}
-              />
-            )}
-
-            {/* ==================================
                 HOMEPAGE
             ================================== */}
 
             <Route
               path="/"
-              element={<GuestHome />}
+              element={<ExperimentalHome />}
+            />
+
+            <Route
+              path="/experimental-home"
+              element={<Navigate to="/" replace />}
             />
 
             {/* ==================================

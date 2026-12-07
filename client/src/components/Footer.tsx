@@ -11,11 +11,6 @@ import {
   MapPin,
 } from 'lucide-react';
 
-import {
-  FooterBackgroundGradient,
-  TextHoverEffect,
-} from './ui/hover-footer';
-
 // ============================================
 // FOOTER DATA
 // ============================================
@@ -69,23 +64,6 @@ export const Footer: React.FC = () => {
         text-white
       "
     >
-      {/* =====================================
-          BACKGROUND GRADIENT
-      ===================================== */}
-
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          z-0
-          overflow-hidden
-        "
-      >
-        <FooterBackgroundGradient />
-      </div>
-
       {/* =====================================
           MAIN FOUR-COLUMN CONTENT
       ===================================== */}
@@ -367,32 +345,6 @@ export const Footer: React.FC = () => {
             border-white/15
           "
         />
-
-        {/* Giant Hover Text */}
-
-        <div
-          className="
-            relative
-            mx-auto
-            flex
-            h-[110px]
-            w-full
-            min-w-0
-            items-center
-            justify-center
-            overflow-hidden
-
-            sm:h-[160px]
-            md:h-[220px]
-            lg:h-[280px]
-            xl:h-[340px]
-          "
-        >
-          <TextHoverEffect
-            text="KampusMart"
-            className="h-full w-full"
-          />
-        </div>
 
         {/* Bottom Divider */}
 

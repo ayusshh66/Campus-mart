@@ -238,7 +238,7 @@ export const ProfilePage: React.FC = () => {
     } catch (err: any) {
       alert(
         err.message ||
-          'Failed to send reply'
+        'Failed to send reply'
       );
     } finally {
       setSendingTaskId(null);
@@ -381,20 +381,20 @@ export const ProfilePage: React.FC = () => {
           {(user.role ===
             'CAMPUS_HERO' ||
             heroApp?.status ===
-              'APPROVED' ||
+            'APPROVED' ||
             user.role === 'ADMIN') && (
-            <Link
-              to="/hero-dashboard"
-              className="px-4 py-2 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[12px] font-bold transition-all shadow-[0_0_15px_rgba(198,222,65,0.25)] flex items-center gap-1.5"
-            >
-              <Truck className="w-3.5 h-3.5 text-[#090B09]" />
+              <Link
+                to="/hero-dashboard"
+                className="px-4 py-2 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-[12px] font-bold transition-all shadow-[0_0_15px_rgba(198,222,65,0.25)] flex items-center gap-1.5"
+              >
+                <Truck className="w-3.5 h-3.5 text-[#090B09]" />
 
-              <span>
-                Hero Operations
-              </span>
+                <span>
+                  Hero Operations
+                </span>
 
-            </Link>
-          )}
+              </Link>
+            )}
 
           {user.role === 'ADMIN' && (
             <Link
@@ -452,11 +452,10 @@ export const ProfilePage: React.FC = () => {
                         tabItem.id
                       )
                     }
-                    className={`px-4 py-2 rounded-full text-[12px] font-bold transition-all flex items-center gap-2 relative ${
-                      isSelected
+                    className={`px-4 py-2 rounded-full text-[12px] font-bold transition-all flex items-center gap-2 relative ${isSelected
                         ? 'bg-[#C6DE41] text-[#090B09] shadow-[0_0_12px_rgba(198,222,65,0.25)]'
                         : 'text-stone-400 hover:text-white hover:bg-white/5'
-                    }`}
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
 
@@ -687,7 +686,7 @@ export const ProfilePage: React.FC = () => {
           <div className="space-y-4">
 
             {sellRequests.length ===
-            0 ? (
+              0 ? (
               <div className="bg-[#12160F] rounded-3xl p-12 text-center border border-white/10">
 
                 <Tag className="w-12 h-12 text-stone-500 mx-auto mb-3" />
@@ -724,8 +723,8 @@ export const ProfilePage: React.FC = () => {
                       <div className="flex items-center gap-4">
 
                         {item.images &&
-                        item.images
-                          .length > 0 ? (
+                          item.images
+                            .length > 0 ? (
                           <img
                             src={
                               item
@@ -756,14 +755,14 @@ export const ProfilePage: React.FC = () => {
 
                             {(item as any)
                               .auto_matched && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30">
 
-                                <Sparkles className="w-3 h-3 text-[#C6DE41]" />
+                                  <Sparkles className="w-3 h-3 text-[#C6DE41]" />
 
-                                Auto-Matched
+                                  Auto-Matched
 
-                              </span>
-                            )}
+                                </span>
+                              )}
 
                           </div>
 
@@ -797,25 +796,25 @@ export const ProfilePage: React.FC = () => {
 
                           {(item as any)
                             .auto_matched && (
-                            <button
-                              onClick={() =>
-                                setActiveTab(
-                                  'messages'
-                                )
-                              }
-                              className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#C6DE41] hover:underline"
-                            >
+                              <button
+                                onClick={() =>
+                                  setActiveTab(
+                                    'messages'
+                                  )
+                                }
+                                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#C6DE41] hover:underline"
+                              >
 
-                              <MessageSquare className="w-3.5 h-3.5" />
+                                <MessageSquare className="w-3.5 h-3.5" />
 
-                              <span>
-                                View Operations
-                                Messages from
-                                Campus Hero
-                              </span>
+                                <span>
+                                  View Operations
+                                  Messages from
+                                  Campus Hero
+                                </span>
 
-                            </button>
-                          )}
+                              </button>
+                            )}
 
                         </div>
 
@@ -828,7 +827,7 @@ export const ProfilePage: React.FC = () => {
                           <span className="text-[11px] text-stone-400 uppercase font-semibold block text-right">
 
                             {item.status ===
-                            'APPROVED'
+                              'APPROVED'
                               ? 'Final Payout Quote'
                               : 'Estimated Payout'}
 
@@ -871,7 +870,7 @@ export const ProfilePage: React.FC = () => {
           <div className="space-y-4">
 
             {buyRequests.length ===
-            0 ? (
+              0 ? (
               <div className="bg-[#12160F] rounded-3xl p-12 text-center border border-white/10">
 
                 <ShoppingBag className="w-12 h-12 text-stone-500 mx-auto mb-3" />
@@ -925,14 +924,14 @@ export const ProfilePage: React.FC = () => {
 
                             {(item as any)
                               .auto_matched && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C6DE41]/15 text-[#C6DE41] border border-[#C6DE41]/30">
 
-                                <Sparkles className="w-3 h-3 text-[#C6DE41]" />
+                                  <Sparkles className="w-3 h-3 text-[#C6DE41]" />
 
-                                Auto-Matched
+                                  Auto-Matched
 
-                              </span>
-                            )}
+                                </span>
+                              )}
 
                           </div>
 
@@ -961,25 +960,25 @@ export const ProfilePage: React.FC = () => {
 
                           {(item as any)
                             .auto_matched && (
-                            <button
-                              onClick={() =>
-                                setActiveTab(
-                                  'messages'
-                                )
-                              }
-                              className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#C6DE41] hover:underline"
-                            >
+                              <button
+                                onClick={() =>
+                                  setActiveTab(
+                                    'messages'
+                                  )
+                                }
+                                className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#C6DE41] hover:underline"
+                              >
 
-                              <MessageSquare className="w-3.5 h-3.5" />
+                                <MessageSquare className="w-3.5 h-3.5" />
 
-                              <span>
-                                View Operations
-                                Messages from
-                                Campus Hero
-                              </span>
+                                <span>
+                                  View Operations
+                                  Messages from
+                                  Campus Hero
+                                </span>
 
-                            </button>
-                          )}
+                              </button>
+                            )}
 
                         </div>
 
@@ -1040,7 +1039,7 @@ export const ProfilePage: React.FC = () => {
                     <div className="flex items-start gap-4">
 
                       {sub.images &&
-                      sub.images.length >
+                        sub.images.length >
                         0 ? (
                         <img
                           src={
@@ -1101,7 +1100,7 @@ export const ProfilePage: React.FC = () => {
 
                         {sub.rejection_reason &&
                           sub.status ===
-                            'REJECTED' && (
+                          'REJECTED' && (
                             <p className="text-xs text-rose-300 font-medium bg-rose-500/10 p-2 rounded-lg border border-rose-500/30 mt-1">
 
                               Reason:{' '}
@@ -1114,23 +1113,23 @@ export const ProfilePage: React.FC = () => {
 
                         {sub.status ===
                           'APPROVED' && (
-                          <p className="text-xs text-[#C6DE41] font-bold flex items-center gap-1 mt-1">
+                            <p className="text-xs text-[#C6DE41] font-bold flex items-center gap-1 mt-1">
 
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5" />
 
-                            <span>
-                              Published live
-                              to{' '}
-                              {sub.college_code ||
-                                user
-                                  ?.college
-                                  .code}{' '}
-                              Campus
-                              Marketplace
-                            </span>
+                              <span>
+                                Published live
+                                to{' '}
+                                {sub.college_code ||
+                                  user
+                                    ?.college
+                                    .code}{' '}
+                                Campus
+                                Marketplace
+                              </span>
 
-                          </p>
-                        )}
+                            </p>
+                          )}
 
                       </div>
 
@@ -1143,7 +1142,7 @@ export const ProfilePage: React.FC = () => {
                         <span className="text-[11px] text-stone-400 uppercase font-semibold block">
 
                           {sub.status ===
-                          'APPROVED'
+                            'APPROVED'
                             ? 'Final Payout Quote'
                             : 'Payout Valuation'}
 
@@ -1151,7 +1150,7 @@ export const ProfilePage: React.FC = () => {
 
                         {sub.status ===
                           'APPROVED' &&
-                        sub.admin_buy_price ? (
+                          sub.admin_buy_price ? (
                           <span className="text-lg font-black text-[#C6DE41]">
 
                             ₹
@@ -1278,7 +1277,7 @@ export const ProfilePage: React.FC = () => {
             )}
 
             {messages.length ===
-            0 ? (
+              0 ? (
               <div className="bg-[#12160F] rounded-3xl p-12 text-center border border-white/10 shadow-lg">
 
                 <MessageSquare className="w-12 h-12 text-stone-500 mx-auto mb-3" />
@@ -1334,8 +1333,8 @@ export const ProfilePage: React.FC = () => {
                   ]) => {
                     const latestMsg =
                       threadMsgs[
-                        threadMsgs.length -
-                          1
+                      threadMsgs.length -
+                      1
                       ];
 
                     const productName =
@@ -1403,7 +1402,7 @@ export const ProfilePage: React.FC = () => {
                             }{' '}
 
                             {threadMsgs.length ===
-                            1
+                              1
                               ? 'message'
                               : 'messages'}
 
@@ -1422,10 +1421,10 @@ export const ProfilePage: React.FC = () => {
                                   msg.sender_display_name?.includes(
                                     'Hero'
                                   ) ||
-                                    msg.sender_display_name?.includes(
-                                      'Operations'
-                                    ) ||
-                                    !msg.is_from_me
+                                  msg.sender_display_name?.includes(
+                                    'Operations'
+                                  ) ||
+                                  !msg.is_from_me
                                 );
 
                               const isMine =
@@ -1438,15 +1437,14 @@ export const ProfilePage: React.FC = () => {
                                   key={
                                     msg.id
                                   }
-                                  className={`flex flex-col ${
-                                    isHeroSender &&
-                                    !isMine
+                                  className={`flex flex-col ${isHeroSender &&
+                                      !isMine
                                       ? 'items-start'
                                       : isHeroSender &&
                                         isMine
-                                      ? 'items-start'
-                                      : 'items-end'
-                                  }`}
+                                        ? 'items-start'
+                                        : 'items-end'
+                                    }`}
                                 >
 
                                   <div className="flex items-center gap-1.5 mb-1 text-[11px]">
@@ -1499,11 +1497,10 @@ export const ProfilePage: React.FC = () => {
                                   </div>
 
                                   <div
-                                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm ${
-                                      isHeroSender
+                                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm ${isHeroSender
                                         ? 'bg-[#181D14] border border-[#C6DE41]/30 text-white rounded-tl-sm'
                                         : 'bg-[#C6DE41] text-[#090B09] font-bold rounded-tr-sm'
-                                    }`}
+                                      }`}
                                   >
 
                                     <p className="whitespace-pre-line">
@@ -1525,121 +1522,121 @@ export const ProfilePage: React.FC = () => {
 
                         {taskId !==
                           'general' && (
-                          <div className="p-4 sm:p-5 bg-[#12160F] border-t border-white/10">
+                            <div className="p-4 sm:p-5 bg-[#12160F] border-t border-white/10">
 
-                            <div className="flex flex-wrap gap-1.5 mb-3">
+                              <div className="flex flex-wrap gap-1.5 mb-3">
 
-                              {[
-                                'Item is ready for pickup!',
-                                'I am in library / canteen now',
-                                'Available today after 4 PM',
-                                'Please call me when near hostel',
-                              ].map(
-                                (
-                                  chip,
-                                  idx
-                                ) => (
-                                  <button
-                                    key={
-                                      idx
-                                    }
-                                    type="button"
-                                    onClick={() =>
-                                      setReplyTextMap(
-                                        (
-                                          prev
-                                        ) => ({
-                                          ...prev,
-                                          [taskId]:
-                                            chip,
-                                        })
-                                      )
-                                    }
-                                    className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#181D14] hover:bg-[#C6DE41]/10 hover:text-[#C6DE41] text-stone-300 border border-white/10 transition-colors"
-                                  >
-                                    {
-                                      chip
-                                    }
-                                  </button>
-                                )
-                              )}
-
-                            </div>
-
-                            <form
-                              onSubmit={(
-                                e
-                              ) => {
-                                e.preventDefault();
-
-                                handleSendReply(
-                                  taskId
-                                );
-                              }}
-                              className="flex items-center gap-2"
-                            >
-
-                              <SmoothInput
-                                type="text"
-                                value={
-                                  replyTextMap[
-                                    taskId
-                                  ] ||
-                                  ''
-                                }
-                                onChange={(
-                                  e
-                                ) =>
-                                  setReplyTextMap(
-                                    (
-                                      prev
-                                    ) => ({
-                                      ...prev,
-                                      [taskId]:
-                                        e
-                                          .target
-                                          .value,
-                                    })
+                                {[
+                                  'Item is ready for pickup!',
+                                  'I am in library / canteen now',
+                                  'Available today after 4 PM',
+                                  'Please call me when near hostel',
+                                ].map(
+                                  (
+                                    chip,
+                                    idx
+                                  ) => (
+                                    <button
+                                      key={
+                                        idx
+                                      }
+                                      type="button"
+                                      onClick={() =>
+                                        setReplyTextMap(
+                                          (
+                                            prev
+                                          ) => ({
+                                            ...prev,
+                                            [taskId]:
+                                              chip,
+                                          })
+                                        )
+                                      }
+                                      className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#181D14] hover:bg-[#C6DE41]/10 hover:text-[#C6DE41] text-stone-300 border border-white/10 transition-colors"
+                                    >
+                                      {
+                                        chip
+                                      }
+                                    </button>
                                   )
-                                }
-                                placeholder="Reply to Operations Team — Campus Hero..."
-                                className="flex-1 px-4 py-2.5 rounded-full border border-white/15 text-xs text-white placeholder:text-stone-500 focus:border-[#C6DE41] outline-none bg-[#181D14]"
-                              />
-
-                              <button
-                                type="submit"
-                                disabled={
-                                  sendingTaskId ===
-                                    taskId ||
-                                  !replyTextMap[
-                                    taskId
-                                  ]?.trim()
-                                }
-                                className="px-5 py-2.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] disabled:opacity-50 text-[#090B09] text-xs font-bold flex items-center gap-1.5 shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all shrink-0"
-                              >
-
-                                {sendingTaskId ===
-                                taskId ? (
-                                  <span>
-                                    Sending...
-                                  </span>
-                                ) : (
-                                  <>
-                                    <Send className="w-3.5 h-3.5" />
-
-                                    <span>
-                                      Send
-                                      Reply
-                                    </span>
-                                  </>
                                 )}
 
-                              </button>
+                              </div>
 
-                            </form>
+                              <form
+                                onSubmit={(
+                                  e
+                                ) => {
+                                  e.preventDefault();
 
-                          </div>
-                        )}
+                                  handleSendReply(
+                                    taskId
+                                  );
+                                }}
+                                className="flex items-center gap-2"
+                              >
+
+                                <SmoothInput
+                                  type="text"
+                                  value={
+                                    replyTextMap[
+                                    taskId
+                                    ] ||
+                                    ''
+                                  }
+                                  onChange={(
+                                    e
+                                  ) =>
+                                    setReplyTextMap(
+                                      (
+                                        prev
+                                      ) => ({
+                                        ...prev,
+                                        [taskId]:
+                                          e
+                                            .target
+                                            .value,
+                                      })
+                                    )
+                                  }
+                                  placeholder="Reply to Operations Team — Campus Hero..."
+                                  className="flex-1 px-4 py-2.5 rounded-full border border-white/15 text-xs text-white placeholder:text-stone-500 focus:border-[#C6DE41] outline-none bg-[#181D14]"
+                                />
+
+                                <button
+                                  type="submit"
+                                  disabled={
+                                    sendingTaskId ===
+                                    taskId ||
+                                    !replyTextMap[
+                                      taskId
+                                    ]?.trim()
+                                  }
+                                  className="px-5 py-2.5 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] disabled:opacity-50 text-[#090B09] text-xs font-bold flex items-center gap-1.5 shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all shrink-0"
+                                >
+
+                                  {sendingTaskId ===
+                                    taskId ? (
+                                    <span>
+                                      Sending...
+                                    </span>
+                                  ) : (
+                                    <>
+                                      <Send className="w-3.5 h-3.5" />
+
+                                      <span>
+                                        Send
+                                        Reply
+                                      </span>
+                                    </>
+                                  )}
+
+                                </button>
+
+                              </form>
+
+                            </div>
+                          )}
 
                       </div>
                     );

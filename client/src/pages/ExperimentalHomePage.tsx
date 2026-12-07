@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api, type Product } from '../services/api';
 import { SmoothInput } from '../components/motion/SmoothInput';
 import { BrandName } from '../components/BrandName';
 import { Actions, Scrapbook, Showcase, Workflow } from './experimental/JourneyScenes';
 import { Courier, Parcel } from './experimental/PackageArt';
-import WorkflowHoverPreview from './experimental/WorkflowHoverPreview';
 import { animateJourney, animateListings } from './experimental/animateJourney';
 import { animateParcelLife } from './experimental/parcelLife';
 import './experimental/journey.css';
@@ -46,12 +45,10 @@ export default function ExperimentalHomePage() {
       <text dy="7"><textPath href="#xp-wave" startOffset="0">{'BUY SMART  ✳  SELL EASY  ↗  VERIFIED CAMPUS HANDOVERS  ✳  PRE-LOVED GEAR  ↗  '.repeat(7)}</textPath></text></g></svg></div>
     <Workflow />
 
-<WorkflowHoverPreview rootRef={root} />
-
 <Showcase products={products} loading={loading} />
     <section className="xp-end xp-panel"><div className="xp-exchange" aria-hidden="true"><div className="xp-sender-slot"><div className="xp-traveller"><Courier/></div></div><div className="xp-receiver-slot"><Courier receiver/><div className="xp-celebrate-bubble" role="presentation"><span>Thanks!</span></div><svg className="xp-celebrate-sparkles" viewBox="0 0 120 72" aria-hidden="true"><path className="xp-sparkle" d="M22 36l2.5-6.5L31 27l-6.5-2.5L22 18l-2.5 6.5L13 27l6.5 2.5Z" fill="#f7cd76" stroke="#20362d" strokeWidth="1.5" strokeLinejoin="round"/><path className="xp-sparkle" d="M98 30l2-5 5-2-5-2-2-5-2 5-5 2 5 2Z" fill="#c6de41" stroke="#20362d" strokeWidth="1.4" strokeLinejoin="round"/><path className="xp-sparkle" d="M60 15l1.8-4.2L66 9l-4.2-1.8L60 3l-1.8 4.2L54 9l4.2 1.8Z" fill="#fff9e8" stroke="#20362d" strokeWidth="1.3" strokeLinejoin="round"/></svg></div></div>
       <h2 aria-label="KampusMart">{Array.from('KAMPUSMART').map((l,i)=><i aria-hidden="true" key={i} className={i === 5 ? 'text-[#E8CE80] dark:text-[#C6DE41]' : undefined}>{l}</i>)}</h2>
-      <Actions/><Link to="/">Return to the original homepage ↗</Link>
+      <Actions/>
     </section>
     <div className="xp-route" aria-hidden="true"><svg preserveAspectRatio="none"><path className="xp-trail"/></svg></div>
   </div>;

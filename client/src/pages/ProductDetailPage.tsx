@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { api, Product } from '../services/api';
 import { resolveProductImageUrl, handleImageError, DEFAULT_FALLBACK_IMAGE } from '../utils/imageUtils';
@@ -145,14 +146,14 @@ export const ProductDetailPage: React.FC = () => {
   const savings = Math.round(((estimatedOriginalPrice - product.sell_price) / estimatedOriginalPrice) * 100);
 
   return (
-    <div className="min-h-screen bg-[#090B09] dark:bg-[#090B09] light:bg-[#F7F8F2] text-white dark:text-white light:text-[#171B13] py-8 sm:py-12 transition-colors duration-200">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-6">
+    <div className="min-h-screen bg-[#F6F2E1] dark:bg-[#182720] bg-[radial-gradient(#DED7BE_1px,transparent_1px)] dark:bg-[radial-gradient(#243E2C_1px,transparent_1px)] [background-size:18px_18px] text-[#171A12] dark:text-[#F3F2DE] py-6 sm:py-10 transition-colors duration-200">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5">
       
       {/* Back button */}
       <div>
         <Link
           to="/buy"
-          className="inline-flex items-center gap-2 text-[12px] font-medium text-zinc-400 hover:text-[#C6DE41] transition-colors group"
+          className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#153E2C] dark:text-[#C2CCC3] hover:text-[#18803D] dark:hover:text-[#C6DE40] transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Back to Catalog</span>
@@ -182,50 +183,64 @@ export const ProductDetailPage: React.FC = () => {
         </div>
       )}
 
-      {/* Main Product Showcase Card */}
-      <div className="bg-[#12160F] rounded-[28px] border border-[#C6DE41]/25 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-0">
+      {/* Main Product Showcase Card (2-column 50/50 editorial layout) */}
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-[#FCFBF7] dark:bg-[#101A14] rounded-[28px] border border-[#153E2C]/15 dark:border-[#293B2D] shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 gap-0"
+      >
         
-        {/* Gallery Column (7 cols on lg) */}
-        <div className="lg:col-span-7 flex flex-col bg-[#181D14] border-b lg:border-b-0 lg:border-r border-white/10 p-4 sm:p-6 justify-between">
+        {/* Left Column: Polaroid-inspired Editorial Gallery (50%) */}
+        <div className="flex flex-col bg-[#F6F2E1]/55 dark:bg-[#090C08]/55 border-b lg:border-b-0 lg:border-r border-[#153E2C]/15 dark:border-[#293B2D] p-3.5 sm:p-5">
           
-          {/* Main Photo with 20px radius */}
-          <div className="relative aspect-square w-full rounded-[20px] overflow-hidden bg-[#090B09] shadow-sm flex items-center justify-center group border border-white/10">
-            <img
-              src={galleryImages[activeImageIndex] || DEFAULT_FALLBACK_IMAGE}
-              alt={product.name}
-              className="w-full h-full object-cover transition-all duration-300 cursor-zoom-in"
-              onClick={() => setLightboxOpen(true)}
-              onError={handleImageError}
-            />
+          {/* Polaroid-inspired Image Frame */}
+          <div className="flex-1 flex flex-col rounded-[22px] bg-[#FCFBF7] dark:bg-[#090C08] p-2 sm:p-2.5 border border-[#153E2C]/15 dark:border-[#293B2D] shadow-md">
+            <div className="relative flex-1 min-h-[320px] sm:min-h-[400px] lg:min-h-[520px] w-full rounded-[15px] overflow-hidden bg-[#EAE5D6] dark:bg-[#090C08] flex items-center justify-center group">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={galleryImages[activeImageIndex] || activeImageIndex}
+                  initial={{ opacity: 0.4, scale: 0.99 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0.4 }}
+                  transition={{ duration: 0.22, ease: 'easeOut' }}
+                  src={galleryImages[activeImageIndex] || DEFAULT_FALLBACK_IMAGE}
+                  alt={product.name}
+                  className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03] cursor-zoom-in"
+                  onClick={() => setLightboxOpen(true)}
+                  onError={handleImageError}
+                />
+              </AnimatePresence>
 
-            {/* Category tag */}
-            <div className="absolute top-4 left-4">
-              <span className="px-3 py-1 text-[11px] font-semibold tracking-tight rounded-full bg-[#090B09]/90 text-white shadow-sm backdrop-blur-sm border border-[#C6DE41]/30">
-                {product.category}
-              </span>
-            </div>
-
-            {/* Click to zoom lightbox trigger */}
-            <button
-              onClick={() => setLightboxOpen(true)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-[#12160F]/90 hover:bg-[#181D14] text-white shadow-sm backdrop-blur-sm transition-all border border-white/20 hover:border-[#C6DE41]"
-              title="Click to enlarge image"
-            >
-              <Maximize2 className="w-4 h-4" />
-            </button>
-
-            {/* Photo Counter Pill */}
-            {galleryImages.length > 1 && (
-              <div className="absolute bottom-4 right-4 px-3 py-1 rounded-full bg-black/75 text-white text-[11px] font-medium backdrop-blur-sm flex items-center gap-1.5 border border-white/15">
-                <Layers className="w-3.5 h-3.5" />
-                <span>{activeImageIndex + 1} of {galleryImages.length}</span>
+              {/* Category tag */}
+              <div className="absolute top-3 left-3">
+                <span className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full bg-[#FCFBF7]/95 dark:bg-[#101A14]/95 text-[#153E2C] dark:text-[#F3F2DE] shadow-sm backdrop-blur-sm border border-[#153E2C]/15 dark:border-[#293B2D]">
+                  {product.category}
+                </span>
               </div>
-            )}
+
+              {/* Click to zoom lightbox trigger */}
+              <button
+                onClick={() => setLightboxOpen(true)}
+                className="absolute top-3 right-3 p-2 rounded-full bg-[#FCFBF7]/95 dark:bg-[#101A14]/95 hover:bg-[#D9ECCD] dark:hover:bg-[#243E2C] text-[#153E2C] dark:text-[#F3F2DE] shadow-sm backdrop-blur-sm transition-all border border-[#153E2C]/15 dark:border-[#293B2D]"
+                title="Click to enlarge image"
+              >
+                <Maximize2 className="w-4 h-4" />
+              </button>
+
+              {/* Photo Counter Pill */}
+              {galleryImages.length > 1 && (
+                <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#153E2C]/85 dark:bg-[#101A14]/90 text-[#FCFBF7] dark:text-[#F3F2DE] text-[11px] font-semibold backdrop-blur-sm flex items-center gap-1.5 border border-white/15 dark:border-[#293B2D]">
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>{activeImageIndex + 1} of {galleryImages.length}</span>
+                </div>
+              )}
+            </div>
           </div>
 
-          {/* Mini Thumbnail Strip (Shop Style) */}
+          {/* Thumbnail Strip */}
           {galleryImages.length > 1 && (
-            <div className="mt-4 flex items-center gap-2 overflow-x-auto pt-2">
+            <div className="mt-4 flex items-center gap-2.5 overflow-x-auto pt-1 pb-0.5">
               {galleryImages.map((img, idx) => (
                 <button
                   type="button"
@@ -233,8 +248,8 @@ export const ProductDetailPage: React.FC = () => {
                   onClick={() => setActiveImageIndex(idx)}
                   className={`w-14 h-14 rounded-[12px] overflow-hidden border-2 transition-all shrink-0 ${
                     activeImageIndex === idx
-                      ? 'border-[#C6DE41] ring-2 ring-[#C6DE41]/30 scale-95 shadow-sm'
-                      : 'border-white/15 opacity-70 hover:opacity-100'
+                      ? 'border-[#18803D] dark:border-[#C6DE40] ring-2 ring-[#18803D]/25 dark:ring-[#C6DE40]/30 scale-95 shadow-sm'
+                      : 'border-[#153E2C]/15 dark:border-[#293B2D] opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img src={img} alt={`Angle ${idx + 1}`} className="w-full h-full object-cover" onError={handleImageError} />
@@ -244,99 +259,154 @@ export const ProductDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Product Details & Actions Column (5 cols on lg) */}
-        <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
-          <div className="space-y-6">
+        {/* Right Column: Product Information & Quality Assurance (50%) */}
+        <div className="p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <div className="space-y-4">
             
-            {/* Campus Availability Status Ribbon */}
+            {/* 1. Campus-specific availability badge */}
             <div>
               {isAvailable ? (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#C6DE41]/15 border border-[#C6DE41]/30 text-[#C6DE41] text-[12px] font-semibold shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-[#C6DE41] animate-pulse shadow-[0_0_6px_#C6DE41]" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D9ECCD] dark:bg-[#243E2C] border border-[#18803D]/25 dark:border-[#C6DE40]/35 text-[#153E2C] dark:text-[#C6DE40] text-[11px] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-[#18803D] dark:bg-[#C6DE40] animate-pulse" />
                   <span>In Stock at {collegeName}</span>
                 </div>
               ) : (
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-900/30 border border-amber-500/40 text-amber-300 text-[12px] font-medium shadow-sm">
-                  <AlertCircle className="w-4 h-4 text-amber-400" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2D77E]/40 dark:bg-[#243E2C] border border-[#153E2C]/20 dark:border-[#F2D77E]/40 text-[#171A12] dark:text-[#F2D77E] text-[11px] font-semibold">
+                  <AlertCircle className="w-3.5 h-3.5" />
                   <span>Waitlist at {collegeName}</span>
                 </div>
               )}
             </div>
 
-            {/* Product Title */}
+            {/* 2. Product title & 3. Product description */}
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-[#171A12] dark:text-[#F3F2DE] tracking-tight leading-tight">
                 {product.name}
               </h1>
-              <p className="text-[13px] text-zinc-400 mt-2 leading-relaxed tracking-tight">
+              <p className="text-[13px] text-[#464E43] dark:text-[#C2CCC3] mt-1.5 leading-relaxed">
                 {product.description}
               </p>
             </div>
 
-            {/* Transparent Valuation Card */}
-            <div className="p-5 rounded-[20px] bg-[#181D14] border border-[#C6DE41]/20">
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-zinc-400 block mb-1">
+            {/* 4. Admin Fixed Fair Price panel */}
+            <div className="p-4 sm:p-5 rounded-[20px] bg-[#D9ECCD] dark:bg-[#243E2C] border border-[#153E2C]/15 dark:border-[#293B2D]">
+              <span className="text-[10px] uppercase tracking-wider font-bold text-[#153E2C] dark:text-[#C2CCC3] block mb-1">
                 Admin Fixed Fair Price
               </span>
-              <div className="flex items-baseline gap-3">
-                <span className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="text-3xl font-extrabold text-[#171A12] dark:text-[#F3F2DE] tracking-tight font-mono">
                   ₹{product.sell_price.toLocaleString('en-IN')}
                 </span>
-                <span className="text-sm text-zinc-500 line-through">
+                <span className="text-sm text-[#464E43] dark:text-[#C2CCC3]/70 line-through">
                   ₹{estimatedOriginalPrice.toLocaleString('en-IN')}
                 </span>
-                <span className="text-[11px] font-bold text-[#C6DE41] bg-[#C6DE41]/15 border border-[#C6DE41]/30 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold text-[#171A12] bg-[#F2D77E] border border-[#171A12]/15 px-2.5 py-0.5 rounded-full">
                   Save {savings}%
                 </span>
               </div>
-              <p className="text-[12px] text-zinc-400 mt-2 font-normal leading-relaxed">
+              <p className="text-[11.5px] text-[#153E2C]/85 dark:text-[#C2CCC3] mt-1.5 leading-snug">
                 Zero haggling. Pay via UPI or cash directly upon inspection on campus.
               </p>
             </div>
 
-            {/* Inspection Checklist Card */}
-            <div className="p-4 rounded-[20px] border border-white/10 bg-[#181D14] space-y-2.5">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-white pb-2 border-b border-white/10">
-                <ShieldCheck className="w-4 h-4 text-[#C6DE41]" />
-                <span>Verified Diagnostic Inspection</span>
+            {/* 5. Why the price is fixed — compact 2x2 quality assurance grid */}
+            <div className="space-y-2.5 pt-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <p
+                  className="text-[13px] italic font-medium text-[#18803D] dark:text-[#F2D77E]"
+                  style={{ fontFamily: 'Georgia, serif' }}
+                >
+                  Why the price is fixed
+                </p>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#464E43] dark:text-[#C2CCC3]">
+                  4-step check
+                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 text-[12px]">
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C6DE41] shrink-0" />
-                  <span>Enclosure: Intact</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C6DE41] shrink-0" />
-                  <span>Buttons: 100% Tested</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C6DE41] shrink-0" />
-                  <span>Display: Clear</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-zinc-300">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C6DE41] shrink-0" />
-                  <span>Power: Operational</span>
-                </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {[
+                  {
+                    step: '01',
+                    title: 'Tested',
+                    description: 'Functionality and physical condition checked before handover.',
+                  },
+                  {
+                    step: '02',
+                    title: 'Sanitized',
+                    description: 'Cleaned and sanitized using the KampusMart process.',
+                  },
+                  {
+                    step: '03',
+                    title: 'Graded',
+                    description: 'Categorized into condition grades A, B or C.',
+                  },
+                  {
+                    step: '04',
+                    title: 'Priced once',
+                    description: 'One fixed price for everyone. No bargaining.',
+                  },
+                ].map((item, idx) => (
+                  <motion.div
+                    key={item.step}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                    className="rounded-[14px] border border-[#153E2C]/15 dark:border-[#293B2D] hover:border-[#18803D]/50 dark:hover:border-[#C6DE40]/45 bg-[#D9ECCD]/45 dark:bg-[#15231B] p-3 transition-all duration-200 hover:-translate-y-0.5"
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="font-mono text-[11px] font-extrabold text-[#18803D] dark:text-[#C6DE40]">
+                        {item.step}
+                      </span>
+                      <h3 className="text-[13px] font-bold text-[#171A12] dark:text-[#F3F2DE]">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <p className="text-[11px] leading-snug text-[#464E43] dark:text-[#C2CCC3]">
+                      {item.description}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* 6. A, B and C condition-grade indicators */}
+              <div className="grid grid-cols-3 gap-2 pt-0.5">
+                {[
+                  { grade: 'A', label: 'Like new', title: 'Excellent condition with minimal signs of use.' },
+                  { grade: 'B', label: 'Good', title: 'Fully functional with minor signs of wear.' },
+                  { grade: 'C', label: 'Fair', title: 'Functional with noticeable signs of previous use.' },
+                ].map((g) => (
+                  <div
+                    key={g.grade}
+                    title={g.title}
+                    className="flex items-center gap-2 rounded-[12px] border border-[#153E2C]/15 dark:border-[#293B2D] bg-[#F6F2E1]/70 dark:bg-[#15231B] px-2.5 py-2"
+                  >
+                    <span className="w-5 h-5 rounded-md bg-[#18803D] dark:bg-[#F2D77E] text-[#FCFBF7] dark:text-[#101A14] font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0">
+                      {g.grade}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#171A12] dark:text-[#F3F2DE] truncate">
+                      {g.label}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            {/* Handover Details */}
-            <div className="space-y-2 text-[12px] text-zinc-400 pt-1">
+            {/* 7. Campus Hero handover information */}
+            <div className="space-y-1.5 text-[12px] text-[#464E43] dark:text-[#C2CCC3] pt-1">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-[#C6DE41] shrink-0" />
-                <span>Handover inside <strong className="text-white">{collegeName}</strong> library or canteen.</span>
+                <MapPin className="w-4 h-4 text-[#18803D] dark:text-[#C6DE40] shrink-0" />
+                <span>Handover inside <strong className="text-[#171A12] dark:text-[#F3F2DE]">{collegeName}</strong> library or canteen.</span>
               </div>
               <div className="flex items-center gap-2">
-                <Shield className="w-4 h-4 text-[#C6DE41] shrink-0" />
+                <Shield className="w-4 h-4 text-[#18803D] dark:text-[#C6DE40] shrink-0" />
                 <span>Supervised by student Campus Heroes.</span>
               </div>
             </div>
 
           </div>
 
-          {/* Action Button */}
-          <div className="pt-4 border-t border-white/10">
+          {/* 8. Request to Buy or Notify / Request Item button */}
+          <div className="pt-3 border-t border-[#153E2C]/15 dark:border-[#293B2D]">
             {isAvailable ? (
               <button
                 onClick={() => {
@@ -346,9 +416,9 @@ export const ProductDetailPage: React.FC = () => {
                     setShowModal(true);
                   }
                 }}
-                className="w-full py-4 px-6 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[14px] shadow-[0_0_15px_rgba(198,222,65,0.3)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 rounded-full bg-[#18803D] hover:bg-[#153E2C] dark:bg-[#C6DE40] dark:hover:bg-[#D7EF59] text-[#FCFBF7] dark:text-[#101A14] font-bold text-[14px] shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
               >
-                <ShoppingBag className="w-4 h-4 text-[#090B09]" />
+                <ShoppingBag className="w-4 h-4" />
                 <span>Request to Buy (₹{product.sell_price})</span>
               </button>
             ) : (
@@ -360,22 +430,22 @@ export const ProductDetailPage: React.FC = () => {
                     setShowModal(true);
                   }
                 }}
-                className="w-full py-4 px-6 rounded-full bg-[#181D14] hover:bg-[#222A1C] text-white border border-white/20 font-semibold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2"
+                className="w-full py-3.5 px-6 rounded-full bg-[#F6F2E1] hover:bg-[#D9ECCD] dark:bg-[#243E2C] dark:hover:bg-[#293B2D] text-[#171A12] dark:text-[#F3F2DE] border border-[#153E2C]/20 dark:border-[#293B2D] font-semibold text-[14px] shadow-sm transition-all flex items-center justify-center gap-2"
               >
-                <Clock className="w-4 h-4 text-amber-400" />
+                <Clock className="w-4 h-4 text-[#18803D] dark:text-[#F2D77E]" />
                 <span>Notify / Request Item</span>
               </button>
             )}
 
             {!user && (
-              <p className="text-center text-[11px] text-zinc-400 mt-2">
+              <p className="text-center text-[11px] text-[#464E43] dark:text-[#C2CCC3] mt-2">
                 Student login required to coordinate verified on-campus delivery.
               </p>
             )}
           </div>
 
         </div>
-      </div>
+      </motion.div>
 
       {/* Lightbox Fullscreen Modal */}
       {lightboxOpen && (
