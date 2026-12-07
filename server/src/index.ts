@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
 import { config } from './config';
+import paymentRoutes, { webhook, maintainPayments } from './routes/payments';
 import heroOpsRoutes from './routes/heroOps';
 import authRoutes from './routes/auth';
 import collegeRoutes from './routes/colleges';
@@ -27,7 +28,9 @@ app.use(cors({
   origin: '*', // Allow frontend dev server and network testing
   credentials: true,
 }));
+app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), webhook);
 app.use(express.json());
+app.use('/api/payments', paymentRoutes);
 app.use(express.urlencoded({ extended: true }));
 
 // Static uploads serving (local development storage)
@@ -128,6 +131,7 @@ app.use((err: any, _req: Request, res: Response, _next: any) => {
 export { app };
 
 if (process.env.NODE_ENV !== 'test') {
+  setInterval(() => maintainPayments().catch(() => console.error('Payment maintenance unavailable')), 60000).unref();
   app.listen(config.port, () => {
     console.log(`🚀 CampusMart Server running on http://localhost:${config.port}`);
   });

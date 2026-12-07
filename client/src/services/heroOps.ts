@@ -11,6 +11,7 @@ export type HeroTask = {
   buyer: { id: string; name: string; phone: string | null; email: string | null } | null;
   photos: string[]; description: string | null; condition: string | null;
   pickup_notes: string | null; delivery_notes: string | null;
+  payment?: { status: string; balancePaise: number } | null;
   quality_verified: boolean; due_at: string | null; created_at: string; updated_at: string;
 };
 export type OpsIssue = {
@@ -49,6 +50,7 @@ async function call<T>(endpoint: string, options: RequestInit = {}): Promise<T> 
 }
 const json = (value: unknown) => JSON.stringify(value);
 export const heroOps = {
+  inspection: (id: string, passed: boolean) => call('/hero/tasks/' + id + '/inspection', { method: 'POST', body: json({ passed }) }),
   me: () => call<OpsMe>('/me'),
   heroOverview: () => call<HeroOverview>('/hero/overview'),
   managerOverview: (collegeId?: string) => call<ManagerOverview>(`/manager/overview${collegeId ? '?college_id=' + encodeURIComponent(collegeId) : ''}`),

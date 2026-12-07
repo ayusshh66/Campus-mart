@@ -1,4 +1,6 @@
 import { SmoothInput } from '../components/motion/SmoothInput';
+import { request } from '../services/api';
+import { pay, rupees } from '../services/checkout';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -998,6 +1000,26 @@ export const ProfilePage: React.FC = () => {
                               item.selling_price
                             }
                           </span>
+                          {item.status === 'AVAILABLE_TO_BOOK' && <Link className="underline" to={'/buy/' + item.product_id}>View available item</Link>}
+                          {item.paymentPlan && <div className="mt-2 space-y-1 text-xs">
+                            <p>Booking {item.paymentPlan.status.toLowerCase()}</p>
+                            <button className="underline" onClick={async () => {
+                              try { await request('/payments/' + item.paymentPlan!.id + '/reconcile', { method: 'POST' }); }
+                              catch (error) { window.alert(error instanceof Error ? error.message : 'Payment refresh unavailable'); }
+                              finally { setBuyRequests(await api.getMyBuyRequests()); }
+                            }}>Refresh payment status</button>
+                            <p>Remaining {rupees(['BOOKED','RESERVED'].includes(item.paymentPlan.status) ? item.paymentPlan.balancePaise : 0)}</p>
+                            {item.paymentPlan.orders.flatMap(order => order.attempts.map(a => <p key={a.paymentId}>{order.stage} {rupees(a.amountPaise)} / {a.status} {a.refunds.map(r => ' / refund ' + r.status).join('')}</p>))}
+                            {['RESERVED','BOOKED'].includes(item.paymentPlan.status) && <button className="underline mr-2" onClick={async () => {
+                              if (!window.confirm('Cancel this booking and refund any captured advance?')) return;
+                              try { await request('/payments/' + item.paymentPlan!.id + '/cancel', { method: 'POST' }); setBuyRequests(await api.getMyBuyRequests()); }
+                              catch (error) { window.alert(error instanceof Error ? error.message : 'Cancellation unavailable'); }
+                            }}>Cancel booking</button>}
+                            {(item.balanceReady || item.paymentPlan.status === 'RESERVED') && <button className="underline" onClick={async () => {
+                              try { window.alert(await pay(item.paymentPlan!.id + (item.balanceReady ? '/balance' : '/booking'))); setBuyRequests(await api.getMyBuyRequests()); }
+                              catch (error) { window.alert(error instanceof Error ? error.message : 'Checkout unavailable'); }
+                            }}>{item.balanceReady ? 'Pay remaining balance' : 'Resume booking checkout'}</button>}
+                          </div>}
 
                         </div>
 

@@ -2,7 +2,7 @@
 import { Router, Response } from 'express';
 import prisma from '../db';
 import { authenticateToken, requireAuth, AuthRequest } from '../middleware/auth';
-import { processAutoMatchForBuyRequest } from '../services/autoMatch';
+import { availableItem, handoverReady } from '../services/payments';
 
 const router = Router();
 
@@ -87,13 +87,16 @@ router.post('/', authenticateToken, requireAuth, async (req: AuthRequest, res: R
       targetCollegeId = selectedCollege.id;
     }
 
+    if (await prisma.sellRequest.count({ where: { ...availableItem, user_id: { not: req.user!.id }, product_id: product.id, college_id: targetCollegeId } }))
+      return res.status(409).json({ success: false, message: 'This item is available. Book it through checkout.' });
+
     // User's registered home college remains unchanged
     const buyRequest = await prisma.buyRequest.create({
       data: {
         user_id: req.user!.id,
         college_id: targetCollegeId,
         product_id: product.id,
-        status: 'PENDING',
+        status: 'WAITLISTED',
         notes: trimmedNotes || null,
       },
       include: {
@@ -102,15 +105,9 @@ router.post('/', authenticateToken, requireAuth, async (req: AuthRequest, res: R
       },
     });
 
-    // Run auto-match
-    const autoMatchResult = await processAutoMatchForBuyRequest(buyRequest.id);
-
-    const wasMatched = Boolean(autoMatchResult?.auto_matched);
-    const finalStatus = wasMatched ? 'APPROVED' : 'PENDING';
-
-    const responseMsg = wasMatched
-      ? 'Great news! An available item was auto-matched at the selected campus. A Campus Hero has been assigned for delivery.'
-      : 'Your purchase request has been submitted. The team will contact you with the next steps.';
+    const wasMatched = false;
+    const finalStatus = 'WAITLISTED';
+    const responseMsg = 'Your request has been added to the campus waitlist.';
 
     return res.status(201).json({
       success: true,
@@ -141,6 +138,8 @@ router.get('/my', authenticateToken, requireAuth, async (req: AuthRequest, res: 
     const requests = await prisma.buyRequest.findMany({
       where: { user_id: req.user!.id },
       include: {
+        paymentPlan: { include: { orders: { include: { attempts: { include: { refunds: true } } } } } },
+        delivery_tasks: { where: handoverReady, select: { id: true } },
         product: true,
         college: true,
       },
@@ -152,7 +151,10 @@ router.get('/my', authenticateToken, requireAuth, async (req: AuthRequest, res: 
       product_id: item.product_id,
       product_name: item.product.name,
       product_image: item.product.image_url,
-      selling_price: item.product.sell_price,
+      auto_matched: item.auto_matched,
+      selling_price: item.paymentPlan ? item.paymentPlan.totalPaise / 100 : item.product.sell_price,
+      paymentPlan: item.paymentPlan,
+      balanceReady: item.paymentPlan?.status === 'BOOKED' && item.delivery_tasks.length > 0,
       college_code: item.college.code,
       college_name: item.college.name,
       status: item.status,

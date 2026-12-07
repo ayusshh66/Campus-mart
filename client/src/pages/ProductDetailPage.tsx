@@ -1,3 +1,4 @@
+import { pay, rupees } from '../services/checkout';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -69,6 +70,12 @@ export const ProductDetailPage: React.FC = () => {
     setSubmitting(true);
     setError(null);
     try {
+      if (product.is_available) {
+        const message = await pay('booking', { product_id: product.id, college_id: product.college_id, notes });
+        setSuccessMessage(message);
+        setShowModal(false);
+        return;
+      }
       const res = await api.submitBuyRequest({
         product_id: product.id,
         notes,
@@ -167,7 +174,7 @@ export const ProductDetailPage: React.FC = () => {
             <Check className="w-4 h-4 text-[#090B09]" />
           </div>
           <div>
-            <h3 className="font-semibold text-[15px] tracking-tight text-white">Request Submitted Successfully!</h3>
+            <h3 className="font-semibold text-[15px] tracking-tight text-white">Request update</h3>
             <p className="text-[13px] text-zinc-300 mt-0.5 leading-relaxed">
               {successMessage}
             </p>
@@ -305,7 +312,7 @@ export const ProductDetailPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-[11.5px] text-[#153E2C]/85 dark:text-[#C2CCC3] mt-1.5 leading-snug">
-                Zero haggling. Pay via UPI or cash directly upon inspection on campus.
+                Book online and pay the remaining balance after you inspect the item on campus.
               </p>
             </div>
 
@@ -369,26 +376,7 @@ export const ProductDetailPage: React.FC = () => {
               </div>
 
               {/* 6. A, B and C condition-grade indicators */}
-              <div className="grid grid-cols-3 gap-2 pt-0.5">
-                {[
-                  { grade: 'A', label: 'Like new', title: 'Excellent condition with minimal signs of use.' },
-                  { grade: 'B', label: 'Good', title: 'Fully functional with minor signs of wear.' },
-                  { grade: 'C', label: 'Fair', title: 'Functional with noticeable signs of previous use.' },
-                ].map((g) => (
-                  <div
-                    key={g.grade}
-                    title={g.title}
-                    className="flex items-center gap-2 rounded-[12px] border border-[#153E2C]/15 dark:border-[#293B2D] bg-[#F6F2E1]/70 dark:bg-[#15231B] px-2.5 py-2"
-                  >
-                    <span className="w-5 h-5 rounded-md bg-[#18803D] dark:bg-[#F2D77E] text-[#FCFBF7] dark:text-[#101A14] font-mono text-[10px] font-extrabold flex items-center justify-center shrink-0">
-                      {g.grade}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[#171A12] dark:text-[#F3F2DE] truncate">
-                      {g.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
+
             </div>
 
             {/* 7. Campus Hero handover information */}
@@ -407,6 +395,11 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* 8. Request to Buy or Notify / Request Item button */}
           <div className="pt-3 border-t border-[#153E2C]/15 dark:border-[#293B2D]">
+            {isAvailable && product.payment_quote && <dl className="mb-4 space-y-1 text-sm">
+              <div className="flex justify-between"><dt>Total price</dt><dd>{rupees(product.payment_quote.totalPaise)}</dd></div>
+              <div className="flex justify-between"><dt>Pay now ({product.payment_quote.advancePercent}%)</dt><dd>{rupees(product.payment_quote.advancePaise)}</dd></div>
+              <div className="flex justify-between"><dt>At handover</dt><dd>{rupees(product.payment_quote.balancePaise)}</dd></div>
+            </dl>}
             {isAvailable ? (
               <button
                 onClick={() => {
@@ -419,7 +412,7 @@ export const ProductDetailPage: React.FC = () => {
                 className="w-full py-3.5 px-6 rounded-full bg-[#18803D] hover:bg-[#153E2C] dark:bg-[#C6DE40] dark:hover:bg-[#D7EF59] text-[#FCFBF7] dark:text-[#101A14] font-bold text-[14px] shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4" />
-                <span>Request to Buy (₹{product.sell_price})</span>
+                <span>Book Now</span>
               </button>
             ) : (
               <button
@@ -526,8 +519,8 @@ export const ProductDetailPage: React.FC = () => {
                   <span className="font-semibold text-white truncate max-w-[200px]">{product.name}</span>
                 </div>
                 <div className="flex justify-between font-bold text-[#C6DE41] text-[13px] pt-1 border-t border-white/10">
-                  <span>Pay on Handover:</span>
-                  <span>₹{product.sell_price.toLocaleString('en-IN')}</span>
+                  <span>{isAvailable ? 'Booking advance' : 'Product price'}</span>
+                  <span>₹{(isAvailable && product.payment_quote ? product.payment_quote.advancePaise / 100 : product.sell_price).toLocaleString('en-IN')}</span>
                 </div>
               </div>
 
@@ -544,7 +537,7 @@ export const ProductDetailPage: React.FC = () => {
                   disabled={submitting}
                   className="flex-1 py-3 rounded-full bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] font-bold text-[12px] shadow-[0_0_12px_rgba(198,222,65,0.3)] transition-all disabled:opacity-50"
                 >
-                  {submitting ? 'Submitting...' : 'Confirm Request'}
+                  {submitting ? 'Opening...' : isAvailable ? 'Pay booking advance' : 'Confirm Request'}
                 </button>
               </div>
             </form>

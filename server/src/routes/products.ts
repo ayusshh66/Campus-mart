@@ -1,3 +1,4 @@
+import { availableItem, quote } from '../services/payments';
 import { Router, Response } from 'express';
 import prisma from '../db';
 import { authenticateToken, AuthRequest } from '../middleware/auth';
@@ -110,45 +111,13 @@ router.get('/', authenticateToken, async (req: AuthRequest, res: Response) => {
     // Check college-specific availability for each product
     const productsWithAvailability = await Promise.all(
       products.map(async (product) => {
-        let is_available = false;
-        let approvedCount = 0;       if (targetCollegeId) {
-          // Dynamic check: An approved active sell_request exists for this product AND college
-          const approvedSellRequests = await prisma.sellRequest.findMany({
-            where: {
-              product_id: product.id,
-              college_id: targetCollegeId,
-              status: 'APPROVED',
-            },
-          });
-
-          approvedCount = approvedSellRequests.length;
-          is_available = approvedCount > 0;
-        }
-
-        
-if (targetCollegeId) {
-  approvedCount = await prisma.sellRequest.count({
-    where: {
-      product_id: product.id,
-      college_id: targetCollegeId,
-      status: 'APPROVED',
-
-      // Exclude items already reserved or sold
-      delivery_tasks: {
-        none: {
-          task_type: {
-            in: ['DROP', 'MATCHED_EXCHANGE'],
-          },
-          status: {
-            in: ['ASSIGNED', 'PICKED_UP', 'DELIVERED', 'COMPLETED'],
-          },
-        },
-      },
-    },
-  });
-
-  is_available = approvedCount > 0;
-}
+        const inventory = targetCollegeId ? await prisma.sellRequest.findMany({
+          where: { ...availableItem, product_id: product.id, college_id: targetCollegeId, ...(req.user ? { user_id: { not: req.user.id } } : {}) },
+          select: { admin_sell_price: true }, orderBy: [{ created_at: 'asc' }, { id: 'asc' }]
+        }) : [];
+        const approvedCount = inventory.length;
+        const price = inventory[0]?.admin_sell_price ?? product.sell_price;
+        const is_available = approvedCount > 0;
 
 
         let parsedImages: string[] = [];
@@ -184,11 +153,12 @@ if (targetCollegeId) {
           image_url: product.image_url,
           images: parsedImages,
           category: product.category,
-          sell_price: product.sell_price,
+          sell_price: price,
           buy_price: product.buy_price,
           upto_buy_price: product.upto_buy_price || product.buy_price,
           is_buying_enabled: product.is_buying_enabled,
-          is_available,
+          payment_quote: quote(price),
+        is_available,
           available_units: approvedCount,
           quality_questions: parsedQuestions,
           college_id: targetCollegeId || null,
@@ -244,33 +214,13 @@ router.get('/:id', authenticateToken, async (req: AuthRequest, res: Response) =>
       ? await prisma.college.findUnique({ where: { id: targetCollegeId } })
       : null;
 
-    let is_available = false;
-    let approvedCount = 0;
-
-    
-if (targetCollegeId) {
-  approvedCount = await prisma.sellRequest.count({
-    where: {
-      product_id: product.id,
-      college_id: targetCollegeId,
-      status: 'APPROVED',
-
-      // Exclude items already reserved or sold
-      delivery_tasks: {
-        none: {
-          task_type: {
-            in: ['DROP', 'MATCHED_EXCHANGE'],
-          },
-          status: {
-            in: ['ASSIGNED', 'PICKED_UP', 'DELIVERED', 'COMPLETED'],
-          },
-        },
-      },
-    },
-  });
-
-  is_available = approvedCount > 0;
-}
+    const inventory = targetCollegeId ? await prisma.sellRequest.findMany({
+          where: { ...availableItem, product_id: product.id, college_id: targetCollegeId, ...(req.user ? { user_id: { not: req.user.id } } : {}) },
+          select: { admin_sell_price: true }, orderBy: [{ created_at: 'asc' }, { id: 'asc' }]
+        }) : [];
+        const approvedCount = inventory.length;
+        const price = inventory[0]?.admin_sell_price ?? product.sell_price;
+        const is_available = approvedCount > 0;
 
 
     let parsedImages: string[] = [];
@@ -308,10 +258,11 @@ if (targetCollegeId) {
         image_url: product.image_url,
         images: parsedImages,
         category: product.category,
-        sell_price: product.sell_price,
+        sell_price: price,
         buy_price: product.buy_price,
         upto_buy_price: product.upto_buy_price || product.buy_price,
         is_buying_enabled: product.is_buying_enabled,
+        payment_quote: quote(price),
         is_available,
         available_units: approvedCount,
         quality_questions: parsedQuestions,

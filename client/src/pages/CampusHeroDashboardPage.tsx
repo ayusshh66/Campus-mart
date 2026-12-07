@@ -1,3 +1,4 @@
+import { heroOps } from '../services/heroOps';
 import { SmoothInput } from '../components/motion/SmoothInput';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -88,10 +89,13 @@ export const CampusHeroDashboardPage: React.FC = () => {
     }
   };
 
-  const handleUpdateStatus = async (taskId: string, newStatus: string, qualityVerified?: boolean) => {
+  const handleUpdateStatus = async (taskId: string, newStatus: DeliveryTaskItem['status'], qualityVerified?: boolean) => {
     setStatusUpdatingId(taskId);
     try {
-      await api.hero.updateTaskStatus(taskId, {
+      const task = data?.tasks.find(item => item.id === taskId);
+      if (task?.payment) {
+        await heroOps.status(taskId, newStatus, qualityVerified);
+      } else await api.hero.updateTaskStatus(taskId, {
         status: newStatus,
         quality_verified: qualityVerified,
       });
@@ -101,6 +105,17 @@ export const CampusHeroDashboardPage: React.FC = () => {
     } finally {
       setStatusUpdatingId(null);
     }
+  };
+
+  const recordInspection = async (id: string, passed: boolean) => {
+    if (!passed && !window.confirm('Cancel the booking and refund the advance?')) return;
+    setStatusUpdatingId(id);
+    try {
+      await heroOps.inspection(id, passed);
+      await fetchDashboard(true);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : 'Inspection could not be recorded.');
+    } finally { setStatusUpdatingId(null); }
   };
 
   const handleOpenChat = (task: DeliveryTaskItem, recipient: { id: string; name: string; role: 'SELLER' | 'BUYER' }) => {
@@ -677,7 +692,7 @@ export const CampusHeroDashboardPage: React.FC = () => {
                         </div>
 
                         <div className="bg-[#12160F] p-3 rounded-[16px] border border-white/10 text-xs">
-                          <span className="text-[10px] text-stone-400 uppercase font-semibold block">Collect On Handover</span>
+                          <span className="text-[10px] text-stone-400 uppercase font-semibold block">{task.payment ? 'Online balance at handover' : 'Collect On Handover'}</span>
                           <span className="text-base font-black text-[#C6DE41]">₹{task.buyer.price_to_collect}</span>
                         </div>
 
@@ -699,12 +714,21 @@ export const CampusHeroDashboardPage: React.FC = () => {
                   {isClaimedByMe && (
                     <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       
+                      {task.payment && <div className="space-y-2 text-xs">
+                        <p>Payment {task.payment.status.toLowerCase()}</p>
+                        {task.payment.status === 'BOOKED' && task.status === 'PICKED_UP' && <>
+                          <button disabled={isUpdating || task.inspectionAccepted} className="mr-3 underline disabled:opacity-60" onClick={() => recordInspection(task.id, true)}>
+                            {task.inspectionAccepted ? 'Waiting for balance payment' : 'Buyer inspected and accepted'}
+                          </button>
+                          <button disabled={isUpdating} className="underline" onClick={() => recordInspection(task.id, false)}>Failed inspection</button>
+                        </>}
+                      </div>}
                       {/* Quality Check Verification Toggle */}
                       <label className="flex items-center gap-2.5 cursor-pointer text-xs font-semibold text-white select-none">
                         <SmoothInput
                           type="checkbox"
                           checked={task.quality_verified}
-                          disabled={isUpdating || task.status === 'COMPLETED' || task.status === 'CANCELLED'}
+                          disabled={!!task.payment || isUpdating || task.status === 'COMPLETED' || task.status === 'CANCELLED'}
                           onChange={(e) => handleUpdateStatus(task.id, task.status, e.target.checked)}
                           className="w-4 h-4 rounded accent-[#C6DE41] text-[#090B09] focus:ring-[#C6DE41]"
                         />
@@ -725,15 +749,15 @@ export const CampusHeroDashboardPage: React.FC = () => {
                           </button>
                         )}
 
-                        {(needsDrop(task) || needsInventoryHandover(task)) && (
+                        {(needsDrop(task) || needsInventoryHandover(task) || (task.payment && task.status === 'DELIVERED')) && (
                           <button
                             type="button"
-                            disabled={isUpdating}
-                            onClick={() => handleUpdateStatus(task.id, 'COMPLETED', true)}
+                            disabled={isUpdating || (!!task.payment && task.payment.status !== 'PAID')}
+                            onClick={() => handleUpdateStatus(task.id, task.payment && task.status === 'PICKED_UP' ? 'DELIVERED' : 'COMPLETED', true)}
                             className="px-5 py-2.5 bg-[#C6DE41] hover:bg-[#D7EF59] text-[#090B09] text-xs font-bold rounded-full shadow-[0_0_15px_rgba(198,222,65,0.25)] transition-all flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>{needsDrop(task) ? 'Confirm Drop & Complete Handover' : 'Complete & Close Inventory Handover'}</span>
+                            <span>{task.payment ? (task.status === 'DELIVERED' ? 'Complete handover' : 'Confirm delivery') : needsDrop(task) ? 'Confirm Drop & Complete Handover' : 'Complete & Close Inventory Handover'}</span>
                           </button>
                         )}
 

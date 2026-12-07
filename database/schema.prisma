@@ -32,6 +32,8 @@ model College {
 }
 
 model User {
+  solo_invitations_sent SoloInvitation[] @relation("SoloInvitesSent")
+  solo_invitations_received SoloInvitation[] @relation("SoloInvitesReceived")
   id                       String                  @id @default(uuid())
   name                     String
   email                    String                  @unique
@@ -123,6 +125,7 @@ model SellRequest {
 }
 
 model BuyRequest {
+  paymentPlan PaymentPlan?
   id                      String         @id @default(uuid())
   user_id                 String
   user                    User           @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -253,6 +256,7 @@ model HackathonProfile {
 }
 
 model TeamPost {
+  solo_invitations SoloInvitation[]
   id                   String            @id @default(uuid())
   creator_id           String
   creator              User              @relation("CreatedTeams", fields: [creator_id], references: [id], onDelete: Cascade)
@@ -294,6 +298,7 @@ model TeamApplication {
 
 
 model SoloPost {
+  invitations SoloInvitation[]
   id                String   @id @default(uuid())
   user_id           String
   user              User     @relation("SoloPosts", fields: [user_id], references: [id], onDelete: Cascade)
@@ -427,3 +432,85 @@ model HeroAnnouncement {
   @@map("hero_announcements")
 }
 
+
+model PaymentPlan {
+  id String @id @default(uuid())
+  buyRequestId String @unique
+  buyRequest BuyRequest @relation(fields: [buyRequestId], references: [id], onDelete: Restrict)
+  inventoryId String
+  reservationKey String? @unique
+  buyerProductCampusKey String? @unique
+  totalPaise Int
+  advancePaise Int
+  balancePaise Int
+  advancePercent Int
+  currency String @default("INR")
+  expiresAt DateTime
+  status String @default("RESERVED")
+  orders CheckoutOrder[]
+  createdAt DateTime @default(now())
+  @@index([status, expiresAt])
+}
+
+model CheckoutOrder {
+  id String @id @default(uuid())
+  planId String
+  plan PaymentPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+  stage String
+  orderId String? @unique
+  amountPaise Int
+  attempts PaymentAttempt[]
+  @@unique([planId, stage])
+}
+
+model PaymentAttempt {
+  paymentId String @id
+  checkoutId String
+  checkout CheckoutOrder @relation(fields: [checkoutId], references: [id], onDelete: Restrict)
+  amountPaise Int
+  currency String
+  status String
+  acceptedCheckoutId String? @unique
+  refunds PaymentRefund[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PaymentRefund {
+  id String @id @default(uuid())
+  paymentId String @unique
+  payment PaymentAttempt @relation(fields: [paymentId], references: [paymentId], onDelete: Restrict)
+  refundId String? @unique
+  amountPaise Int
+  reason String
+  status String @default("REQUESTED")
+  updatedAt DateTime @updatedAt
+}
+
+model PaymentWebhookEvent {
+  id String @id
+  eventType String
+  processedAt DateTime @default(now())
+}
+
+model SoloInvitation {
+  id            String   @id @default(uuid())
+  solo_post_id  String
+  solo_post     SoloPost @relation(fields: [solo_post_id], references: [id], onDelete: Cascade)
+  team_post_id  String
+  team_post     TeamPost @relation(fields: [team_post_id], references: [id], onDelete: Cascade)
+  sender_id     String
+  sender        User     @relation("SoloInvitesSent", fields: [sender_id], references: [id], onDelete: Cascade)
+  recipient_id  String
+  recipient     User     @relation("SoloInvitesReceived", fields: [recipient_id], references: [id], onDelete: Cascade)
+  role_offered  String
+  message       String   @default("")
+  status        String   @default("PENDING") // PENDING, ACCEPTED, DECLINED
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  @@unique([solo_post_id, team_post_id])
+  @@index([recipient_id, status])
+  @@index([sender_id, status])
+  @@map("solo_invitations")
+}

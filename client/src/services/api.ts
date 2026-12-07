@@ -49,6 +49,7 @@ export interface Product {
   sell_price: number;
   is_buying_enabled: boolean;
   is_active?: boolean;
+  payment_quote?: { totalPaise: number; advancePaise: number; advancePercent: number; balancePaise: number };
   is_available?: boolean;
   available_units?: number;
   quality_questions?: Array<{
@@ -90,6 +91,8 @@ export interface SellRequestItem {
 }
 
 export interface BuyRequestItem {
+  paymentPlan?: { id: string; status: string; balancePaise: number; orders: Array<{stage: string; attempts: Array<{paymentId: string; status: string; amountPaise: number; refunds: Array<{status: string}>}>}> };
+  balanceReady?: boolean;
   id: string;
   buyer_name?: string;
   buyer_email?: string;
@@ -100,7 +103,7 @@ export interface BuyRequestItem {
   product_name: string;
   product_image?: string;
   selling_price: number;
-  status: 'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED';
+  status: 'PENDING' | 'APPROVED' | 'COMPLETED' | 'REJECTED' | 'WAITLISTED' | 'AVAILABLE_TO_BOOK' | 'AWAITING_ADVANCE' | 'EXPIRED' | 'CANCELLED' | 'UNAVAILABLE' | 'INSPECTION_FAILED';
   notes?: string | null;
   created_at: string;
 }
@@ -179,6 +182,8 @@ export interface MessageItem {
 }
 
 export interface DeliveryTaskItem {
+  payment?: { status: string; balancePaise: number } | null;
+  inspectionAccepted?: boolean;
   id: string;
   task_type: 'PICKUP' | 'DROP' | 'MATCHED_EXCHANGE';
   status: 'ASSIGNED' | 'PICKED_UP' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED';
@@ -500,7 +505,7 @@ export interface AdminAnalyticsData {
 }
 
 // Request helper
-async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem('campusmart_token');
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',

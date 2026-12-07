@@ -1,4 +1,5 @@
 import { Router, Response, NextFunction } from 'express';
+import { release } from '../services/payments';
 import prisma from '../db';
 import { authenticateToken, requireAuth, requireAdmin, AuthRequest } from '../middleware/auth';
 
@@ -37,7 +38,7 @@ const taskInclude = {
     college: { select: { id: true, code: true, name: true } },
     assigned_hero: { select: { id: true, name: true, email: true } },
     sell_request: { include: { user: { select: { id: true, name: true, phone: true, email: true } } } },
-    buy_request: { include: { user: { select: { id: true, name: true, phone: true, email: true } } } },
+    buy_request: { include: { paymentPlan: { select: { status: true, balancePaise: true } }, user: { select: { id: true, name: true, phone: true, email: true } } } },
 } as const;
 
 function showTask(t: any, viewerId: string, privileged: boolean) {
@@ -51,6 +52,7 @@ function showTask(t: any, viewerId: string, privileged: boolean) {
         id: t.id, task_type: t.task_type, status: t.status,
         assigned_hero_id: t.assigned_hero_id, assigned_hero: t.assigned_hero ?? null,
         product: { id: t.product.id, name: t.product.name, category: t.product.category, image_url: t.product.image_url },
+        payment: canSeeContacts ? t.buy_request?.paymentPlan : null,
         college: t.college, seller: party(t.sell_request), buyer: party(t.buy_request),
         condition: canSeeContacts ? t.sell_request?.condition ?? null : null,
         description: canSeeContacts ? t.sell_request?.description ?? null : null,
@@ -218,6 +220,24 @@ router.post('/hero/tasks/:id/claim', requireHero, async (req: OpsRequest, res) =
     } catch (e) { return errResponse(res, e, 'Could not claim task'); }
 });
 
+router.post('/hero/tasks/:id/inspection', requireHero, async (req: OpsRequest, res) => {
+    const passed = req.body?.passed;
+    if (typeof passed !== 'boolean') return bad(res, 400, 'Specify the inspection result.');
+    try {
+        const saved = await prisma.$transaction(async tx => {
+            const task = await tx.deliveryTask.findFirst({ where: { id: req.params.id, college_id: req.user!.college_id,
+                assigned_hero_id: req.user!.id, status: 'PICKED_UP', quality_verified: true, buy_request: { paymentPlan: { status: 'BOOKED' } } } });
+            if (!task?.buy_request_id) return false;
+            const plan = await tx.paymentPlan.findUniqueOrThrow({ where: { buyRequestId: task.buy_request_id } });
+            if (!passed) await release(tx, plan.id, 'INSPECTION_FAILED');
+            await tx.heroTaskEvent.create({ data: { task_id: task.id, actor_id: req.user!.id, action: passed ? 'BUYER_INSPECTED' : 'INSPECTION_FAILED' } });
+            return true;
+        });
+        if (!saved) return bad(res, 409, 'Inspection unavailable for this task.');
+        return res.json({ success: true });
+    } catch (e) { return errResponse(res, e, 'Inspection unavailable'); }
+});
+
 router.patch('/hero/tasks/:id/status', requireHero, async (req: OpsRequest, res) => {
     const nextStatus = safeString(req.body?.status, 30);
     if (!STATUSES.includes(nextStatus)) return bad(res, 400, 'Invalid task status.');
@@ -233,6 +253,10 @@ router.patch('/hero/tasks/:id/status', requireHero, async (req: OpsRequest, res)
             return bad(res, 400, 'Confirm the physical item inspection before marking picked up.');
         const notes = safeString(req.body?.notes, 1200);
         const updated = await prisma.$transaction(async tx => {
+            if (task.buy_request_id && ['DELIVERED', 'COMPLETED'].includes(nextStatus)) {
+                const plan = await tx.paymentPlan.findUnique({ where: { buyRequestId: task.buy_request_id } });
+                if (plan && plan.status !== 'PAID') return null;
+            }
             const changed = await tx.deliveryTask.updateMany({
                 where: { id: task.id, assigned_hero_id: actor, status: task.status },
                 data: {
@@ -241,7 +265,13 @@ router.patch('/hero/tasks/:id/status', requireHero, async (req: OpsRequest, res)
                 }
             });
             if (changed.count !== 1) return null;
+            if (nextStatus === 'CANCELLED' && task.buy_request_id) {
+                const plan = await tx.paymentPlan.findUnique({ where: { buyRequestId: task.buy_request_id } });
+                if (plan?.status === 'PAID') throw new Error('Paid handover cannot be cancelled');
+                if (plan) await release(tx, plan.id, 'CANCELLED');
+            }
             if (nextStatus === 'COMPLETED' && task.buy_request_id) {
+                await tx.paymentPlan.updateMany({ where: { buyRequestId: task.buy_request_id, status: 'PAID' }, data: { buyerProductCampusKey: null } });
                 await tx.buyRequest.update({ where: { id: task.buy_request_id }, data: { status: 'COMPLETED' } });
             }
             await tx.heroTaskEvent.create({
@@ -252,7 +282,7 @@ router.patch('/hero/tasks/:id/status', requireHero, async (req: OpsRequest, res)
             });
             return tx.deliveryTask.findUnique({ where: { id: task.id }, include: taskInclude });
         });
-        if (!updated) return bad(res, 409, 'Task changed during update. Refresh and retry.');
+        if (!updated) return bad(res, 409, 'Check the current task status and confirm both payments before handover.');
         return res.json({ success: true, data: showTask(updated, actor, req.ops!.admin) });
     } catch (e) { return errResponse(res, e, 'Could not update task'); }
 });

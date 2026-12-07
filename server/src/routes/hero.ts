@@ -68,8 +68,10 @@ router.get('/dashboard', authenticateToken, requireAuth, requireCampusHeroOrAdmi
             user: { select: { id: true, name: true, phone: true, email: true } },
           },
         },
+        hero_task_events: { where: { action: 'BUYER_INSPECTED' }, select: { id: true }, take: 1 },
         buy_request: {
           include: {
+            paymentPlan: { select: { status: true, balancePaise: true } },
             user: { select: { id: true, name: true, phone: true, email: true } },
           },
         },
@@ -134,6 +136,8 @@ router.get('/dashboard', authenticateToken, requireAuth, requireCampusHeroOrAdmi
         task_type: t.task_type,
         status: t.status,
         assigned_hero_id: t.assigned_hero_id,
+        payment: canViewPrivateDetails ? t.buy_request?.paymentPlan : null,
+        inspectionAccepted: canViewPrivateDetails && t.hero_task_events.length > 0,
         is_assigned_to_me: isClaimedByMe,
         is_unassigned: isUnclaimed,
         quality_verified: t.quality_verified,
@@ -166,7 +170,7 @@ router.get('/dashboard', authenticateToken, requireAuth, requireCampusHeroOrAdmi
           name: t.buy_request.user.name,
           phone: canViewPrivateDetails ? t.buy_request.user.phone : 'Claim task to unlock phone',
           email: canViewPrivateDetails ? t.buy_request.user.email : 'Claim task to unlock email',
-          price_to_collect: t.product.sell_price,
+          price_to_collect: t.buy_request.paymentPlan ? (t.buy_request.paymentPlan.status === 'BOOKED' ? t.buy_request.paymentPlan.balancePaise / 100 : 0) : t.product.sell_price,
           notes: t.buy_request.notes,
           buy_request_id: t.buy_request.id,
         } : null,
@@ -256,7 +260,7 @@ router.post('/tasks/:id/claim', authenticateToken, requireAuth, requireCampusHer
     }
 
     const updatedTask = await prisma.deliveryTask.update({
-      where: { id: task.id },
+      where: { id: task.id, assigned_hero_id: task.assigned_hero_id, status: task.status },
       data: {
         assigned_hero_id: req.user!.id,
         status: task.status === 'ASSIGNED' ? 'ASSIGNED' : task.status,
@@ -317,6 +321,9 @@ router.put('/tasks/:id/status', authenticateToken, requireAuth, requireCampusHer
       }
     }
 
+    if (task.buy_request_id && await prisma.paymentPlan.count({ where: { buyRequestId: task.buy_request_id } }))
+      return res.status(409).json({ success: false, message: 'Use the Hero operations checkpoints for this booking.' });
+
     const dataToUpdate: any = {};
     if (status) dataToUpdate.status = status;
     if (quality_verified !== undefined) dataToUpdate.quality_verified = Boolean(quality_verified);
@@ -343,8 +350,8 @@ router.put('/tasks/:id/status', authenticateToken, requireAuth, requireCampusHer
       }
       if (task.sell_request_id && !task.buy_request_id) {
         // Just inventory pickup completed
-        await prisma.sellRequest.update({
-          where: { id: task.sell_request_id },
+        await prisma.sellRequest.updateMany({
+          where: { id: task.sell_request_id, status: { in: ['PENDING', 'APPROVED'] } },
           data: { status: 'APPROVED' },
         });
       }

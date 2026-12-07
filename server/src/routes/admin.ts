@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import prisma from '../db';
 import { authenticateToken, requireAdmin, AuthRequest } from '../middleware/auth';
-import { runFullAutoMatchCycle } from '../services/autoMatch';
+import { notifyWaitingBuyer, runFullAutoMatchCycle } from '../services/autoMatch';
 
 const router = Router();
 
@@ -142,8 +142,9 @@ router.put('/sell-requests/:id', async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ success: false, message: 'Sell request not found.' });
     }
 
+    if (existing.status === 'RESERVED') return res.status(409).json({ message: 'Use the payment cancellation flow for reserved inventory.' });
     const updated = await prisma.sellRequest.update({
-      where: { id },
+      where: { id, status: existing.status },
       data: {
         status,
         admin_buy_price: admin_buy_price !== undefined ? parseFloat(admin_buy_price) : existing.admin_buy_price || existing.product.buy_price,
@@ -156,6 +157,8 @@ router.put('/sell-requests/:id', async (req: AuthRequest, res: Response) => {
       },
     });
 
+    if (updated.status === 'APPROVED' && existing.status !== 'APPROVED')
+      await notifyWaitingBuyer(updated.product_id, updated.college_id, req.user!.id);
     return res.json({
       success: true,
       message: `Sell request has been marked as ${status}.`,
@@ -221,6 +224,10 @@ router.put('/buy-requests/:id', async (req: AuthRequest, res: Response) => {
       });
     }
 
+    if (await prisma.paymentPlan.count({ where: { buyRequestId: id } }))
+      return res.status(409).json({ success: false, message: 'Use payment cancellation or the assigned handover checkpoints.' });
+    if (['APPROVED','COMPLETED'].includes(status) && await prisma.buyRequest.count({ where: { id, status: { in: ['WAITLISTED','AVAILABLE_TO_BOOK','PENDING'] } } }))
+      return res.status(409).json({ message: 'The buyer must complete booking checkout before dispatch.' });
     const updated = await prisma.buyRequest.update({
       where: { id },
       data: {

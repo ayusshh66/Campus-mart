@@ -37,7 +37,7 @@ export const AdminUserManagement: React.FC = () => {
 
   // Role Edit Confirmation Modal
   const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
-  const [newRole, setNewRole] = useState<'USER' | 'CAMPUS_HERO' | 'ADMIN'>('USER');
+  const [newRole, setNewRole] = useState<AdminUserItem['role']>('USER');
   const [updating, setUpdating] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -87,7 +87,7 @@ export const AdminUserManagement: React.FC = () => {
   };
 
   const confirmRoleChange = async () => {
-    if (!selectedUser) return;
+    if (!selectedUser || newRole === 'HERO_MANAGER') return;
     setUpdating(true);
     try {
       await api.admin.updateUserRole(selectedUser.id, newRole);

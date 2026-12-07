@@ -229,75 +229,9 @@ export async function processAutoMatchForSellRequest(sellRequestId: string) {
       },
     });
 
-    // 7. Check if there is a waiting PENDING buy request at this college
-    const waitingBuyRequest = await prisma.buyRequest.findFirst({
-      where: {
-        product_id: product.id,
-        college_id: sellRequest.college_id,
-        status: 'PENDING',
-      },
-      include: { user: true },
-      orderBy: { created_at: 'asc' }, // FIFO queue
-    });
+    await notifyWaitingBuyer(product.id, sellRequest.college_id, heroUser?.id);
 
-    if (waitingBuyRequest) {
-      // Direct Matched Exchange!
-      await prisma.buyRequest.update({
-        where: { id: waitingBuyRequest.id },
-        data: {
-          status: 'APPROVED',
-          auto_matched: true,
-          matched_sell_request_id: sellRequest.id,
-        },
-      });
-
-      const task = await prisma.deliveryTask.create({
-        data: {
-          task_type: 'MATCHED_EXCHANGE',
-          sell_request_id: sellRequest.id,
-          buy_request_id: waitingBuyRequest.id,
-          product_id: product.id,
-          college_id: sellRequest.college_id,
-          assigned_hero_id: heroUser?.id || null,
-          status: 'ASSIGNED',
-          pickup_notes: `Auto-matched exchange: Collect ${product.name} from ${sellRequest.user.name} and deliver to ${waitingBuyRequest.user.name}.`,
-        },
-      });
-
-      if (heroUser) {
-        // Send initial operational message to Seller
-        await prisma.message.create({
-          data: {
-            sender_id: heroUser.id,
-            sender_display_name: 'Operations Team — Campus Hero',
-            receiver_id: sellRequest.user_id,
-            task_id: task.id,
-            sell_request_id: sellRequest.id,
-            content: `Hello ${sellRequest.user.name}! Your sell request for "${product.name}" has been auto-approved and matched with a buyer on your campus (Payout: ₹${payout}). I am your campus operations hero and will coordinate pickup. Where and when can we meet on campus?`,
-          },
-        });
-
-        // Send initial operational message to Buyer
-        await prisma.message.create({
-          data: {
-            sender_id: heroUser.id,
-            sender_display_name: 'Operations Team — Campus Hero',
-            receiver_id: waitingBuyRequest.user_id,
-            task_id: task.id,
-            buy_request_id: waitingBuyRequest.id,
-            content: `Hello ${waitingBuyRequest.user.name}! Great news! A "${product.name}" is now available at ${sellRequest.college.code} and your order is confirmed (Amount: ₹${product.sell_price}). I am your campus hero and will deliver it to you. When are you free today?`,
-          },
-        });
-      }
-
-      return {
-        auto_approved: true,
-        matched: true,
-        task,
-        sell_request: updatedSellRequest,
-        buy_request: waitingBuyRequest,
-      };
-    } else {
+    {
       // No waiting buyer -> Inventory Pickup Task
       const task = await prisma.deliveryTask.create({
         data: {
@@ -337,84 +271,16 @@ export async function processAutoMatchForSellRequest(sellRequestId: string) {
   }
 }
 
-export async function processAutoMatchForBuyRequest(buyRequestId: string) {
-  try {
-    const buyRequest = await prisma.buyRequest.findUnique({
-      where: { id: buyRequestId },
-      include: { product: true, college: true, user: true },
-    });
-
-    if (!buyRequest || buyRequest.status !== 'PENDING') return null;
-
-    // Check if there is an approved sell request in campus inventory that is not yet matched
-    const availableSellRequest = await prisma.sellRequest.findFirst({
-      where: {
-        product_id: buyRequest.product_id,
-        college_id: buyRequest.college_id,
-        status: 'APPROVED',
-        delivery_tasks: {
-          none: {
-            task_type: { in: ['DROP', 'MATCHED_EXCHANGE'] },
-            status: { in: ['ASSIGNED', 'PICKED_UP', 'DELIVERED', 'COMPLETED'] },
-          },
-        },
-      },
-      include: { user: true },
-      orderBy: { created_at: 'asc' },
-    });
-
-    if (!availableSellRequest) return null;
-
-    // Find hero
-    const heroApp = await prisma.campusHeroApplication.findFirst({
-      where: { college_id: buyRequest.college_id, status: 'APPROVED' },
-      include: { user: true },
-    });
-    const heroUser = heroApp?.user || await prisma.user.findFirst({
-      where: { college_id: buyRequest.college_id, role: 'CAMPUS_HERO' },
-    });
-
-    // Auto-approve buy request
-    const updatedBuyRequest = await prisma.buyRequest.update({
-      where: { id: buyRequest.id },
-      data: {
-        status: 'APPROVED',
-        auto_matched: true,
-        matched_sell_request_id: availableSellRequest.id,
-      },
-    });
-
-    const task = await prisma.deliveryTask.create({
-      data: {
-        task_type: 'DROP',
-        buy_request_id: buyRequest.id,
-        sell_request_id: availableSellRequest.id,
-        product_id: buyRequest.product_id,
-        college_id: buyRequest.college_id,
-        assigned_hero_id: heroUser?.id || null,
-        status: 'ASSIGNED',
-        delivery_notes: `Campus delivery: Deliver ${buyRequest.product.name} to ${buyRequest.user.name}.`,
-      },
-    });
-
-    if (heroUser) {
-      await prisma.message.create({
-        data: {
-          sender_id: heroUser.id,
-          sender_display_name: 'Operations Team — Campus Hero',
-          receiver_id: buyRequest.user_id,
-          task_id: task.id,
-          buy_request_id: buyRequest.id,
-          content: `Hello ${buyRequest.user.name}! Your order for "${buyRequest.product.name}" has been auto-matched and confirmed for campus delivery (Price: ₹${buyRequest.product.sell_price}). I am your campus operations hero and will bring it to you. When are you free today?`,
-        },
-      });
-    }
-
-    return { auto_matched: true, task, buy_request: updatedBuyRequest };
-  } catch (error) {
-    console.error('Auto-match engine error for buy request:', error);
-    return null;
-  }
+export async function notifyWaitingBuyer(productId: string, collegeId: string, senderId?: string) {
+  return prisma.$transaction(async tx => {
+    const buyer = await tx.buyRequest.findFirst({ where: { product_id: productId, college_id: collegeId,
+      status: { in: ['WAITLISTED','PENDING'] }, matched_sell_request_id: null }, orderBy: { created_at: 'asc' } });
+    if (!buyer) return null;
+    const changed = await tx.buyRequest.updateMany({ where: { id: buyer.id, status: buyer.status }, data: { status: 'AVAILABLE_TO_BOOK' } });
+    if (changed.count && senderId) await tx.message.create({ data: { sender_id: senderId, receiver_id: buyer.user_id,
+      buy_request_id: buyer.id, content: 'A requested item is available at your campus. Open the listing to book it.' } });
+    return buyer.id;
+  });
 }
 
 /**
@@ -429,18 +295,6 @@ export async function runFullAutoMatchCycle() {
   const results = [];
   for (const sr of pendingSellRequests) {
     const res = await processAutoMatchForSellRequest(sr.id);
-    if (res) {
-      results.push(res);
-    }
-  }
-
-  const pendingBuyRequests = await prisma.buyRequest.findMany({
-    where: { status: 'PENDING' },
-    orderBy: { created_at: 'asc' },
-  });
-
-  for (const br of pendingBuyRequests) {
-    const res = await processAutoMatchForBuyRequest(br.id);
     if (res) {
       results.push(res);
     }
